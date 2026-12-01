@@ -7,7 +7,8 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Blog（Figma: ポートフォリオ / Blog 191:2、1440px 幅）。グリッドに乗せない自由な配置なので、Figma の位置をそのまま使う -->
+  <!-- Blog（Figma: ポートフォリオ / Blog 191:2、1440px 幅）。グリッドに乗せない自由な配置なので、Figma の位置をそのまま使う
+       位置は各要素の style に --x / --y（Figma の座標から x-120, y-180。ヘッダーの下が原点）で書く。記事を足すときもここに足す -->
   <header class="header">
     <a class="header__name" href="index.html">Ishikawa Sota</a>
     <nav class="header__nav" id="site-nav">
@@ -23,41 +24,79 @@
   </header>
 
   <main class="blog">
-    <article class="blog__canvas">
-      <div class="blog__title">
-        <h1 class="blog__life">
-          <span style="--x: 35.06px; --y: 98.13px">A LIFE</span>
-          <span style="--x: 81.32px; --y: 18.61px" aria-hidden="true">A LIFE</span>
-          <span style="--x: 114.17px; --y: 37.72px" aria-hidden="true">A LIFE</span>
-          <span style="--x: 67.91px; --y: 117.24px" aria-hidden="true">A LIFE</span>
-        </h1>
-        <p class="blog__subtitle">人生についてのBlog</p>
-      </div>
+    <h1 class="visually-hidden">Blog</h1>
+    <div class="blog__canvas">
 
-      <h2 class="blog__heading">とりあえず、何も考えずに、手を動かすところから</h2>
-      <div class="blog__text blog__text--intro">
-        <p>このブログには、決まりきったグリッドも、デザイン感も持ち込んでいない。そういうとこから離れて、ただ文字を書きたいという欲求をかなえるために、Figmaを動かしてみようというものになれ場いいなと思っている。</p>
-        <p>そして、いつか、このブログが、データとなって私がやりたいことをかなえるための叶えたときのメモ帳になればいいなと思っている。</p>
-      </div>
+      <!-- ===== 2026/11/17 ===== -->
+      <article class="blog__post">
+        <div class="blog__title" style="--x: 474px; --y: 26px">
+          <h2 class="blog__life">
+            <span style="--cx: 35.06px; --cy: 98.13px">A LIFE</span>
+            <span style="--cx: 81.32px; --cy: 18.61px" aria-hidden="true">A LIFE</span>
+            <span style="--cx: 114.17px; --cy: 37.72px" aria-hidden="true">A LIFE</span>
+            <span style="--cx: 67.91px; --cy: 117.24px" aria-hidden="true">A LIFE</span>
+          </h2>
+          <p class="blog__subtitle">人生についてのBlog</p>
+        </div>
+        <p class="blog__byline" style="--x: 910px; --y: 152px"><span class="blog__author">ISHIKAWA Sota</span><time datetime="2026-11-17">2026/11/17</time></p>
 
-      <h2 class="blog__goal"><span>目</span><span>標</span></h2>
-      <div class="blog__text blog__text--goal1">
-        <p>私は、自分の人生を豊かにしたい。<br>
-        そのためには、今よりもっと、過去を超えてという欲求が常にある。<br>
-        それは傍から見たら、愚かな人間の欲の塊のように見えるかもしれないがもうそういう人間なのだからしょうがないじゃないかと素直に開き直ってしまっていもいる。</p>
-      </div>
-      <div class="blog__text blog__text--goal2">
-        <p>だから、私は、それをかなえるために、いろいろ考えてみようと思う。ゆっくりと。<br>
-        まずは、私のためのAIを作ってみようと思う。習慣を作って、人生を豊かにするために。<br>
-        とりあえず、明日の朝を起きるために。</p>
-      </div>
+        <h3 class="blog__heading" style="--x: 0px; --y: 346px">とりあえず、何も考えずに、手を動かすところから</h3>
+        <div class="blog__text" style="--x: 168px; --y: 392px; --w: 574px">
+          <p>このブログには、決まりきったグリッドも、デザイン感も持ち込んでいない。そういうとこから離れて、ただ文字を書きたいという欲求をかなえるために、Figmaを動かしてみようというものになれ場いいなと思っている。</p>
+          <p>そして、いつか、このブログが、データとなって私がやりたいことをかなえるための叶えたときのメモ帳になればいいなと思っている。</p>
+        </div>
 
-      <figure class="blog__image">
-        <img src="assets/blog/note.webp" width="377" height="539" alt="「A LIFE」の構想を書いた手書きのメモ。人生管理ツール、アプリ・WEB・Windows と Mac、日記を書かせる、などの書き込み">
-      </figure>
+        <h3 class="blog__goal" style="--x: 0px; --y: 569px"><span>目</span><span>標</span></h3>
+        <div class="blog__text" style="--x: 116px; --y: 615px; --w: 389px">
+          <p>私は、自分の人生を豊かにしたい。<br>
+          そのためには、今よりもっと、過去を超えてという欲求が常にある。<br>
+          それは傍から見たら、愚かな人間の欲の塊のように見えるかもしれないがもうそういう人間なのだからしょうがないじゃないかと素直に開き直ってしまっていもいる。</p>
+        </div>
+        <div class="blog__text" style="--x: 118px; --y: 749px; --w: 389px">
+          <p>だから、私は、それをかなえるために、いろいろ考えてみようと思う。ゆっくりと。<br>
+          まずは、私のためのAIを作ってみようと思う。習慣を作って、人生を豊かにするために。<br>
+          とりあえず、明日の朝を起きるために。</p>
+        </div>
 
-      <p class="blog__byline"><span class="blog__author">ISHIKAWA Sota</span><time datetime="2026-11-17">2026/11/17</time></p>
-    </article>
+        <!-- 手書きのメモ：黒い線で囲んで 2.12° 傾ける（位置は傾ける前の枠） -->
+        <figure class="blog__image blog__image--note" style="--x: 838.83px; --y: 338.78px">
+          <img src="assets/blog/note.webp" width="377" height="539" alt="「A LIFE」の構想を書いた手書きのメモ。人生管理ツール、アプリ・WEB・Windows と Mac、日記を書かせる、などの書き込み">
+        </figure>
+      </article>
+
+      <!-- ===== 2026/11/18 ===== -->
+      <article class="blog__post">
+        <div class="blog__title" style="--x: 501px; --y: 1099px">
+          <h2 class="blog__life">
+            <span style="--cx: 35.06px; --cy: 98.13px">A LIFE</span>
+            <span style="--cx: 81.32px; --cy: 18.61px" aria-hidden="true">A LIFE</span>
+            <span style="--cx: 114.17px; --cy: 37.72px" aria-hidden="true">A LIFE</span>
+            <span style="--cx: 67.91px; --cy: 117.24px" aria-hidden="true">A LIFE</span>
+          </h2>
+          <p class="blog__subtitle">人生についてのBlog</p>
+        </div>
+        <p class="blog__byline" style="--x: 930px; --y: 1217px"><span class="blog__author">ISHIKAWA Sota</span><time datetime="2026-11-18">2026/11/18</time></p>
+
+        <!-- 縦書きの日記（画像）。読み上げ用に同じ文章を下に見えない形で置く -->
+        <figure class="blog__image" style="--x: 531.9px; --y: 1405.6px">
+          <img src="assets/blog/2026-11-18-text.webp" width="636" height="503" alt="">
+        </figure>
+        <div class="visually-hidden">
+          <p>一一月一八</p>
+          <p>朝を起きるにはどうしたらいいのだろうか。朝をただ起きる。これは私にとって、当たり前のことではない。私がこのミッションを叶えるには、何が必要だろう。まずは、ちゃんと考えてみようと思う。私には、モチベーションの波があることがわかっている。だから、そのモチベーションを保ち続けることが大事だと思う。そして、大事にしてきたことを、急に捨てる癖もある。これは悪い癖のように思うかもしれないが、よく言えば、執着がないのだ。執着がなければ、人の意見もこれまで頑張ってきた努力などなかったかのように、取り入れることができる。そのおかげで、デザインでも、プライドを盾にして、意見を言うことはなかった。しかし、これが、朝起きるという目標を叶えるためには、なかなか難しいところがある。私は、これまで、朝起きることを、習慣化下と思ったところまでは何回も到達している。しかし、その度に、捨ててしまうので、毎回、この冬になれば朝起きることはできなくなっている。とりあえず、続けてみよう。何事も、習慣化させよう。このパソコンと、日記さえあれば、なんでもできるだろう。少しずつちょっと、ずつ積み重ねていこう。多くは、しない。少なく、小さなことを、少しずつ。</p>
+          <p>まずは、今日会ったことを、書き記そうと思う。今日は、文字組を学んだ。これは、アドビのインデザインと言うソフトを使っているのだが、いろいろ、面白いなと思い、使い続けようと思った。まだ、他に、やったことといえば、今日は財布を忘れてしまったので、学生証がなかった。だから、タッチの授業の時は、先生に学生証がないことを、伝えに行って出席にしてもらった。</p>
+          <p>今日は、夜、友達と帰った。色々いいやつだ。本当に。</p>
+          <p>明日やりたいこととして、何を考えよう。うーーーん。何をしようか。</p>
+          <p>何をしてやろうか。とりあえず、抱えている映像でもやろうと思う。アフターエフェクトを触ろうと思う。ひとまず今日は何もしない。抱えている課題があるわけでもないしね。</p>
+          <p>今日はこの辺で、おやすみなさい。</p>
+        </div>
+
+        <figure class="blog__image blog__image--art" style="--x: 58.3px; --y: 1482.2px">
+          <img src="assets/blog/2026-11-18-art.webp" width="359" height="341" alt="赤・青・黄の円が重なるアートワーク">
+        </figure>
+      </article>
+
+    </div>
   </main>
 
   <script src="js/blog.js"></script>

@@ -810,12 +810,24 @@ html.is-lightbox-open {
 }
 
 /* ---- Blog（Figma 191:2）：グリッドに乗せない自由な配置。Figma の座標をそのまま使う ----
-   座標の原点はヘッダーの下（Figma の x=120, y=180）。PC は幅 1200 × 高さ 1192 の台紙に置き、
-   窓が狭いときは js/blog.js が --blog-scale で台紙ごと縮める。スマホは上から順に並べる */
+   位置は blog.html の各要素の style に --x / --y（Figma の座標から x-120, y-180。ヘッダーの下が原点）で書く。
+   PC は幅 1200 × 高さ --blog-height の台紙に置き、窓が狭いときは js/blog.js が --blog-scale で台紙ごと縮める。
+   スマホは記事ごとに上から順に並べる。記事を足したら --blog-height を Figma のフレームの高さ - 180 にする */
 
 .blog {
+  --blog-height: 2543px;  /* Figma 2723 - 180 */
   width: min(1200px, 100% - 2 * var(--gutter));
   margin-inline: auto;
+}
+
+/* 見出しなど、画面には出さずに読み上げにだけ使う文字 */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* 日本語は AXIS、英数字は Neue Haas（Figma は英字フォントに日本語を流し込んでいる） */
@@ -824,19 +836,22 @@ html.is-lightbox-open {
   font-weight: 400;
 }
 
-/* 「A LIFE」を 4 つ、-7.25° 傾けて散らす（--x, --y は文字の中心） */
+/* 「A LIFE」を 4 つ、-7.25° 傾けて散らす（--cx, --cy は文字の中心） */
 .blog__title {
   position: relative;
   width: 254px;
   height: 141px;
 }
 
-.blog__life span {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
+.blog__life {
   font-size: 24px;
   font-weight: 400;
+}
+
+.blog__life span {
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
   line-height: 1.2;
   white-space: nowrap;
   translate: -50% -50%;
@@ -866,6 +881,10 @@ html.is-lightbox-open {
   display: block;
 }
 
+.blog__goal span + span {
+  margin-left: 31px;  /* 標 は 目 の右下（Figma +31, +29） */
+}
+
 .blog__text {
   font-size: 13px;
   line-height: 16px;
@@ -877,9 +896,12 @@ html.is-lightbox-open {
   margin-top: 16px;
 }
 
-/* 手書きのメモ：377×539、黒い線で囲んで 2.12° 傾ける */
 .blog__image img {
-  display: block;
+  display: block;  /* PC は img の width / height（Figma の大きさ）のまま */
+}
+
+/* 手書きのメモ：377×539、黒い線で囲んで 2.12° 傾ける */
+.blog__image--note img {
   width: 377px;
   height: 539px;
   border: 1px solid var(--color-ink);
@@ -907,48 +929,55 @@ html.is-lightbox-open {
 
 @media (min-width: 768px) {
   .blog {
-    height: calc(1192px * var(--blog-scale, 1));
+    height: calc(var(--blog-height) * var(--blog-scale, 1));
   }
 
   .blog__canvas {
     position: relative;
     width: 1200px;
-    height: 1192px;
+    height: var(--blog-height);
     transform-origin: 0 0;
     scale: var(--blog-scale, 1);
   }
 
-  .blog__canvas > * {
+  .blog__post > * {
     position: absolute;
+    left: var(--x);
+    top: var(--y);
   }
 
-  .blog__title { left: 474px; top: 26px; }                 /* Figma (594, 206) */
-  .blog__heading { left: 0; top: 346px; }                  /* Figma (120, 526)：名前の左端にそろえる */
-  .blog__text--intro { left: 168px; top: 392px; width: 574px; }   /* Figma (288, 572) */
-  .blog__goal { left: 0; top: 569px; }                     /* 目 Figma (120, 749) */
-  .blog__goal span + span { margin: 0 0 0 31px; }          /* 標 Figma (151, 778) */
-  .blog__text--goal1 { left: 116px; top: 615px; width: 389px; }    /* Figma (236, 795) */
-  .blog__text--goal2 { left: 118px; top: 749px; width: 389px; }    /* Figma (238, 929) */
-  .blog__image { left: 838.83px; top: 338.78px; }          /* 傾ける前の枠。中心は Figma (1147.3, 788.3) */
-  .blog__byline { left: 978px; top: 1076px; }              /* Figma (1098, 1256) */
+  .blog__text {
+    width: var(--w, auto);
+  }
+
 }
 
-/* スマホ（Figma なし）：上から順に。左右 20 */
+/* スマホ（Figma なし）：記事ごとに上から順に。左右 20 */
 @media (max-width: 767px) {
   .blog {
     padding-bottom: 80px;
   }
 
-  .blog__canvas {
+  .blog__post {
     display: flex;
     flex-direction: column;
   }
 
+  .blog__post + .blog__post {
+    margin-top: 96px;
+  }
+
   .blog__title {
-    margin: 0 auto 48px;
+    align-self: center;
+  }
+
+  .blog__byline {
+    align-self: flex-end;
+    margin-top: 16px;
   }
 
   .blog__heading {
+    margin-top: 48px;
     font-size: 18px;
   }
 
@@ -961,33 +990,41 @@ html.is-lightbox-open {
     margin-left: 23px;
   }
 
-  .blog__text--intro {
+  .blog__heading + .blog__text {
     margin: 16px 0 0 20px;
   }
 
-  .blog__text--goal1 {
+  .blog__goal + .blog__text {
     margin: 16px 0 0 40px;
   }
 
-  .blog__text--goal2 {
+  .blog__text + .blog__text {
     margin: 24px 0 0 42px;
   }
 
   .blog__image {
     align-self: center;
-    width: min(300px, 85%);
+    width: 100%;
     margin-top: 48px;
   }
 
   .blog__image img {
     width: 100%;
     height: auto;
-    aspect-ratio: 377 / 539;
   }
 
-  .blog__byline {
-    align-self: flex-end;
-    margin-top: 48px;
+  .blog__image--note {
+    width: min(300px, 85%);
+  }
+
+  .blog__image--art {
+    width: min(280px, 80%);
+  }
+
+  .blog__image--note img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 377 / 539;
   }
 }
 
