@@ -1,0 +1,61 @@
+// ============================================
+//  top：作品のまとまりを横一列に並べて < > で 1 枚ずつ送る（Spotify のような並び。右の余白に次の 1 枚がうっすら見える）
+//  「All View」で 3 列の一覧に切り替え、もう一度押す（Close）と一列に戻す
+//  対象は .works-section--carousel のまとまり。作品が一列に収まるときは < > を出さない
+// ============================================
+
+(() => {
+  document.querySelectorAll(".works-section--carousel").forEach((section) => {
+    const list = section.querySelector(".works");
+    const prev = section.querySelector(".works-carousel__prev");
+    const next = section.querySelector(".works-carousel__next");
+    const toggle = section.querySelector(".works-section__more");
+    const carousel = section.querySelector(".works-carousel");
+    if (!list || !prev || !next || !carousel) return;
+
+    // 本文の右端から画面の右端（スクロールバーは除く）までの長さ。並びをそこまで伸ばして、画面の端でだけ切れるようにする
+    function setBleed() {
+      const bleed = Math.max(0, document.documentElement.clientWidth - carousel.getBoundingClientRect().right);
+      section.style.setProperty("--bleed", `${bleed}px`);
+    }
+
+    // 端まで来た側の矢印は消す（一覧のときは両方消す）
+    function update() {
+      const expanded = section.classList.contains("is-expanded");
+      const max = list.scrollWidth - list.clientWidth;
+      prev.classList.toggle("is-hidden", expanded || list.scrollLeft <= 1);
+      next.classList.toggle("is-hidden", expanded || list.scrollLeft >= max - 1);
+    }
+
+    // 1 回で 1 枚ずつ送る（作品の幅 + 間）
+    function step(direction) {
+      const item = list.querySelector(".work");
+      const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+      list.scrollBy({ left: direction * (item.getBoundingClientRect().width + gap), behavior: "smooth" });
+    }
+
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    list.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(list);
+    // 画面の幅が変わったとき（スクロールバーが出たり消えたりしたときも）に測り直す
+    new ResizeObserver(setBleed).observe(document.documentElement);
+
+    if (toggle) {
+      toggle.addEventListener("click", () => {
+        const expanded = section.classList.toggle("is-expanded");
+        toggle.setAttribute("aria-expanded", String(expanded));
+        toggle.textContent = expanded ? "Close" : "All View";
+        list.scrollLeft = 0;
+        // 一列に戻したときに見出しが画面の上に隠れていたら、見出しまで戻す
+        if (!expanded && section.getBoundingClientRect().top < 0) {
+          section.scrollIntoView({ block: "start" });
+        }
+        update();
+      });
+    }
+
+    setBleed();
+    update();
+  });
+})();

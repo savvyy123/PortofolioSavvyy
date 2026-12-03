@@ -76,10 +76,10 @@ ul {
   list-style: none;
 }
 
-/* ---- top（Figma 1440px 幅：左右 120 / 3 列 360 / 列間 60 / 行間 120） ---- */
+/* ---- top（Figma 19:2、1440px 幅：左右 120 / 3 列 320 / 列間 40）。作品は 3 つのまとまりに分ける ---- */
 
 .header,
-.works {
+.works-section {
   width: min(1200px, 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
@@ -108,20 +108,212 @@ ul {
   letter-spacing: -0.01em;
 }
 
-/* 2 段（6 作品）でページの高さを Figma の 1300 に合わせる（最後のキャプションの帯の下 256） */
-.works {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  column-gap: 60px;
-  row-gap: 96px;
+/* top だけ背景を薄いグレーに（Figma #f2f2f2） */
+.page-top {
+  background: #f2f2f2;
+}
+
+/* 最後のキャプションの帯の下 256 */
+.top {
   padding-bottom: 256px;
 }
 
+/* まとまりの間は、上の作品名の下から次の見出しまで 72（作品名の帯 19 + 下 5 のあとに 67）。
+   Figma 19:2 では写真の下から 72 / 作品名の下から 72 とばらついていたので、作品名の下から 72 にそろえる。
+   最初の見出しはヘッダーの下 64（Figma 19:2 の y=304 を、ヘッダーを上げた分 60 だけ詰めた位置 y=244） */
+.works-section {
+  margin-top: 67px;
+}
+
+.works-section:first-child {
+  margin-top: 64px;
+}
+
+/* 見出し：AXIS Regular 20px。下の写真まで 24（Figma 34 / 0〜10 / 14 → 24 にそろえる） */
+.works-section__title {
+  margin-bottom: 24px;
+  font-family: var(--font-ja);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 2;
+}
+
+/* 見出しの行の右端に「All View」（University ページへ。Figma 209:20：見出しと同じ AXIS Regular 20px） */
+.works-section__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 24px;
+}
+
+.works-section__head .works-section__title {
+  margin-bottom: 0;
+}
+
+.works-section__more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-ja);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;  /* ホバーの黒い帯をほかの文字と同じく文字の高さぎりぎりに（見出しとは下端でそろえる） */
+  cursor: pointer;
+}
+
+/* 写真 320・列間 40 の 3 列（幅 1040）を本文の左にそろえ、1440 幅では右に 160 あける。
+   本文が 1040 より狭い画面では、3 列で本文の幅いっぱいに縮める。
+   行の間は 40（Figma 45 / 26 → 40 にそろえる） */
+.works {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 40px;
+  row-gap: 40px;
+  max-width: 1040px;
+}
+
+/* ---- 横一列で < > で送る並び（js/top.js）。All View（is-expanded）で上の 3 列の一覧に戻る ---- */
+.works-carousel {
+  position: relative;
+  container-type: inline-size;
+}
+
+/* 3 枚が上の 3 列と同じ幅（min(1040px, 本文の幅)）に並び、その右に 4 枚目がうっすら見える。
+   送ったあとは、左の余白にも前の 1 枚がうっすら見える（左にも続いているとわかるように）。
+   100cqw は本文の幅（.works-carousel）。
+   --bleed は本文の端から画面の端（スクロールバーは除く）までの長さ（js/top.js が画面の幅に合わせて入れる。左右同じ）。
+   その分だけ左右とも外へ伸ばして画面の端でだけ切れるようにし（margin-left / margin-right）、
+   写真は本文の左端にそろえて止める（padding-left と scroll-padding-left）。
+   最後は 3 枚が左にそろって止まるように、3 列の右端から画面の端までをあける（padding-right） */
+.works-section--carousel:not(.is-expanded) .works {
+  max-width: none;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((min(1040px, 100cqw) - 2 * 40px) / 3);
+  margin-inline: calc(-1 * var(--bleed, var(--gutter)));
+  padding-left: var(--bleed, var(--gutter));
+  padding-right: calc(var(--bleed, var(--gutter)) + 100cqw - min(1040px, 100cqw));
+  scroll-padding-left: var(--bleed, var(--gutter));
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* 左右の端に向かってなめらかに薄くする（どの画面の幅でも同じ）。
+     左：画面の端 20% → 前の 1 枚の右端 55% → 本文の左端からそのまま。
+     右：3 枚目の右端まではそのまま → 4 枚目の左端 55% → 画面の端で 20% */
+  -webkit-mask-image: linear-gradient(to right,
+    rgb(0 0 0 / 0.2) 0, rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - 40px), #000 var(--bleed, var(--gutter)),
+    #000 calc(var(--bleed, var(--gutter)) + min(1040px, 100cqw)), rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) + min(1040px, 100cqw) + 40px), rgb(0 0 0 / 0.2) 100%);
+  mask-image: linear-gradient(to right,
+    rgb(0 0 0 / 0.2) 0, rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - 40px), #000 var(--bleed, var(--gutter)),
+    #000 calc(var(--bleed, var(--gutter)) + min(1040px, 100cqw)), rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) + min(1040px, 100cqw) + 40px), rgb(0 0 0 / 0.2) 100%);
+}
+
+.works-section--carousel:not(.is-expanded) .works::-webkit-scrollbar {
+  display: none;
+}
+
+.works-section--carousel:not(.is-expanded) .work {
+  scroll-snap-align: start;
+}
+
+/* All View（一覧、Figma 226:2）：4 列・列の間 40 で本文の幅いっぱい（1440 幅で写真 270）。
+   作品名は写真の下 4、行の間は作品名の下から次の写真まで 24（帯 4 + 19 + 5 のあと 19）。
+   下の Assistant の見出しは、作品名の帯の下から 46（Figma の y=1444） */
+@media (min-width: 768px) {
+  .works-section--carousel.is-expanded .works {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 19px;
+    max-width: none;
+  }
+
+  .works-section--carousel.is-expanded .work__title {
+    margin-top: 4px;
+  }
+
+  .works-section--carousel.is-expanded + .works-section {
+    margin-top: 46px;
+  }
+}
+
+/* 一覧のときだけ並びを変える（Figma 226:2）：The wind / moca / Zine / 構造設計、Your BALM. / Palette World / Addictive rhythm。
+   横一列のときは HTML の順（Figma 19:2）。HTML の 4 番目以降を後ろへ回し、6 番目（構造設計）だけ前に残す */
+.works-section--carousel.is-expanded .work {
+  order: 1;
+}
+
+.works-section--carousel.is-expanded .work:nth-child(-n + 3),
+.works-section--carousel.is-expanded .work:nth-child(6) {
+  order: 0;
+}
+
+/* 一覧に切り替えたときと、一列に戻したときに、ふわっと出す */
+.works-section--carousel .works {
+  animation: works-in-row 400ms ease;
+}
+
+.works-section--carousel.is-expanded .works {
+  animation: works-in-grid 400ms ease;
+}
+
+@keyframes works-in-row { from { opacity: 0; } }
+@keyframes works-in-grid { from { opacity: 0; } }
+
+/* < > ：拡大表示と同じ細い線。写真の上下の真ん中、画面の左右の端から 21.32（Figma 19:2 の > が x=1401。1440 幅で x=21.32〜39 と 1401〜1418.68）。
+   --bleed は本文の端から画面の端（スクロールバーは除く）までの長さ（js/top.js） */
+.works-carousel__prev,
+.works-carousel__next {
+  position: absolute;
+  top: calc((min(1040px, 100cqw) - 2 * 40px) / 6);  /* 写真（幅 = 高さ）の真ん中 */
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition: opacity 300ms ease, visibility 0s;
+}
+
+.works-carousel__prev { left: calc(21.32px - var(--bleed, var(--gutter))); }
+.works-carousel__next { right: calc(21.32px - var(--bleed, var(--gutter))); }
+
+.works-carousel__prev svg,
+.works-carousel__next svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* 端まで来た側、一覧のときは消す */
+.works-carousel .is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 300ms ease, visibility 0s linear 300ms;
+}
+
+.works-carousel__prev:focus-visible,
+.works-carousel__next:focus-visible {
+  outline: 1.5px solid var(--color-ink);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .works-section--carousel .works,
+  .works-section--carousel.is-expanded .works {
+    animation: none;
+  }
+}
+
+/* --tile-bg は画像のうしろの色（画像が枠より小さいところや、透明なところに出る）。角の丸みは Figma の 10px */
 .work__thumb {
   position: relative;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 1px;
+  border-radius: 10px;
+  background: var(--tile-bg, transparent);
 }
 
 .work__thumb img {
@@ -133,10 +325,6 @@ ul {
   max-width: none;
 }
 
-.work__thumb--cover {
-  background: rgba(233, 233, 233, 0.3);
-}
-
 .work__thumb--cover img {
   inset: 0;
   width: 100%;
@@ -145,12 +333,12 @@ ul {
 }
 
 /* 枠の下 24px の帯にキャプション（Figma: Neue Haas Grotesk Display 55 Roman 16px、枠のすぐ下・左端をそろえる） */
-/* 帯（19 + 下 5 = 24）。幅は文字ぶんだけにして、ホバーの黒い帯を文字にそろえる */
+/* 帯（19 + 下 5 = 24。2 行のときは伸びる）。幅は文字ぶんだけにして、ホバーの黒い帯を文字にそろえる。日本語は AXIS */
 .work__title {
   width: fit-content;
-  height: 19px;
+  min-height: 19px;
   margin-bottom: 5px;
-  font-family: "Neue Haas Grotesk Display", sans-serif;
+  font-family: "Neue Haas Grotesk Display", "AXIS Std", sans-serif;
   font-size: 16px;
   font-weight: 400;
   line-height: 19px;
@@ -168,6 +356,7 @@ ul {
 a.header__name,
 .header__nav a,
 .work__title,
+.works-section__more,
 .profile__text a,
 .university__courses a {
   position: relative;
@@ -178,6 +367,7 @@ a.header__name,
 a.header__name::before,
 .header__nav a::before,
 .work__title::before,
+.works-section__more::before,
 .profile__text a::before,
 .university__courses a::before {
   content: "";
@@ -195,8 +385,9 @@ a.header__name::before,
 @media (hover: hover) {
   a.header__name:is(:hover, :focus-visible),
   .header__nav a:is(:hover, :focus-visible),
-  .work__title:hover,
+  .work a .work__title:hover,
   .work a:focus-visible .work__title,
+  .works-section__more:is(:hover, :focus-visible),
   .profile__text a:is(:hover, :focus-visible),
   .university__courses a:is(:hover, :focus-visible) {
     color: #fff;
@@ -204,8 +395,9 @@ a.header__name::before,
 
   a.header__name:is(:hover, :focus-visible)::before,
   .header__nav a:is(:hover, :focus-visible)::before,
-  .work__title:hover::before,
+  .work a .work__title:hover::before,
   .work a:focus-visible .work__title::before,
+  .works-section__more:is(:hover, :focus-visible)::before,
   .profile__text a:is(:hover, :focus-visible)::before,
   .university__courses a:is(:hover, :focus-visible)::before {
     transform: scaleX(1);
@@ -227,6 +419,7 @@ a.header__name::before,
   a.header__name::before,
   .header__nav a::before,
   .work__title::before,
+  .works-section__more::before,
   .profile__text a::before,
   .university__courses a::before {
     transition: none;
@@ -1132,16 +1325,63 @@ html.is-lightbox-open {
     width: 165px;
   }
 
-  /* ---- top（Figma 162:213）：2 列・列の間 13・タイトル 10px（写真の下 4） ---- */
+  /* ---- top（Figma 162:213）：2 列・列の間 13・タイトル 10px（写真の下 4）。
+     見出しは PC の 0.63 倍（13px）、まとまりの間は 56 ---- */
+  .top {
+    padding-bottom: 80px;
+  }
+
+  .works-section {
+    margin-top: 56px;
+  }
+
+  .works-section:first-child {
+    margin-top: 0;
+  }
+
+  .works-section__title {
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  .works-section__head {
+    margin-bottom: 12px;
+  }
+
+  .works-section__more {
+    font-size: 13px;
+  }
+
   .works {
     grid-template-columns: repeat(2, 1fr);
     column-gap: 13px;
     row-gap: 20px;
-    padding-bottom: 80px;
+  }
+
+  /* 横一列：2 枚と、3 枚目を画面の右端にうっすら見せて、指で 1 枚ずつ送る（< > は出さない） */
+  /* 左も同じく、送ったあとは前の 1 枚の端が左の余白にうっすら見える（左の余白 20・列の間 13） */
+  .works-section--carousel:not(.is-expanded) .works {
+    grid-auto-columns: 42%;
+    -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0.2) 0, rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - 13px), #000 var(--bleed, var(--gutter)), #000 calc(100% - 64px), rgb(0 0 0 / 0.55) calc(100% - 51px), rgb(0 0 0 / 0.2) 100%);
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.2) 0, rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - 13px), #000 var(--bleed, var(--gutter)), #000 calc(100% - 64px), rgb(0 0 0 / 0.55) calc(100% - 51px), rgb(0 0 0 / 0.2) 100%);
+  }
+
+  .works-section--carousel:not(.is-expanded) .work {
+    scroll-snap-stop: always;
+  }
+
+  .works-carousel__prev,
+  .works-carousel__next {
+    display: none;
+  }
+
+  /* 角の丸みは枠の大きさに合わせて PC の約半分 */
+  .work__thumb {
+    border-radius: 5px;
   }
 
   .work__title {
-    height: 12px;
+    min-height: 12px;
     margin: 4px 0 0;
     font-size: 10px;
     line-height: 12px;
