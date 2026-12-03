@@ -76,7 +76,7 @@ ul {
   list-style: none;
 }
 
-/* ---- top（Figma 19:2、1440px 幅：左右 120 / 3 列 320 / 列間 40）。作品は 3 つのまとまりに分ける ---- */
+/* ---- top（Figma 19:2、1440px 幅：左右 120 / 4 列 270 / 列間 40）。作品は 3 つのまとまりに分ける ---- */
 
 .header,
 .works-section {
@@ -118,11 +118,10 @@ ul {
   padding-bottom: 256px;
 }
 
-/* まとまりの間は、上の作品名の下から次の見出しまで 72（作品名の帯 19 + 下 5 のあとに 67）。
-   Figma 19:2 では写真の下から 72 / 作品名の下から 72 とばらついていたので、作品名の下から 72 にそろえる。
+/* まとまりの間は、上の写真の下から次の見出しまで 74（作品名の帯 4 + 19 + 5 のあとに 46。作品名の下からは 51。Figma 226:2 の y=1444）。
    最初の見出しはヘッダーの下 64（Figma 19:2 の y=304 を、ヘッダーを上げた分 60 だけ詰めた位置 y=244） */
 .works-section {
-  margin-top: 67px;
+  margin-top: 46px;
 }
 
 .works-section:first-child {
@@ -162,15 +161,13 @@ ul {
   cursor: pointer;
 }
 
-/* 写真 320・列間 40 の 3 列（幅 1040）を本文の左にそろえ、1440 幅では右に 160 あける。
-   本文が 1040 より狭い画面では、3 列で本文の幅いっぱいに縮める。
-   行の間は 40（Figma 45 / 26 → 40 にそろえる） */
+/* どのまとまりも 4 列・列の間 40 で本文の幅いっぱい（1440 幅で写真 270。Figma 19:2 / 226:2）。
+   行の間は作品名の下から次の写真まで 24（帯 4 + 19 + 5 のあと 19） */
 .works {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   column-gap: 40px;
-  row-gap: 40px;
-  max-width: 1040px;
+  row-gap: 19px;
 }
 
 /* ---- 横一列で < > で送る並び（js/top.js）。All View（is-expanded）で上の 3 列の一覧に戻る ---- */
@@ -179,35 +176,47 @@ ul {
   container-type: inline-size;
 }
 
-/* 3 枚が上の 3 列と同じ幅（min(1040px, 本文の幅)）に並び、その右に 4 枚目がうっすら見える。
+/* 一覧（All View）と同じ 4 列で、本文の幅いっぱいに 4 枚（1440 幅で写真 270・列の間 40）。右の余白に 5 枚目がうっすら見える。
    送ったあとは、左の余白にも前の 1 枚がうっすら見える（左にも続いているとわかるように）。
+   1 枚ずつ送っても一覧の列にそろって止まり、最後まで送ると最後の 1 枚の右端が本文の右端（All View の右端）にそろう。
    100cqw は本文の幅（.works-carousel）。
    --bleed は本文の端から画面の端（スクロールバーは除く）までの長さ（js/top.js が画面の幅に合わせて入れる。左右同じ）。
-   その分だけ左右とも外へ伸ばして画面の端でだけ切れるようにし（margin-left / margin-right）、
-   写真は本文の左端にそろえて止める（padding-left と scroll-padding-left）。
-   最後は 3 枚が左にそろって止まるように、3 列の右端から画面の端までをあける（padding-right） */
+   その分だけ左右とも外へ伸ばして画面の端でだけ切れるようにし（margin-inline）、
+   写真は本文の端にそろえて止める（padding-inline と scroll-padding-inline） */
 .works-section--carousel:not(.is-expanded) .works {
-  max-width: none;
+  --row-w: 100cqw;  /* はっきり見せる幅（4 枚と列の間 3 つ = 本文の幅） */
+  --row-gap: 40px;
   grid-template-columns: none;
   grid-auto-flow: column;
-  grid-auto-columns: calc((min(1040px, 100cqw) - 2 * 40px) / 3);
+  grid-auto-columns: calc((100cqw - 3 * var(--row-gap)) / 4);
   margin-inline: calc(-1 * var(--bleed, var(--gutter)));
-  padding-left: var(--bleed, var(--gutter));
-  padding-right: calc(var(--bleed, var(--gutter)) + 100cqw - min(1040px, 100cqw));
-  scroll-padding-left: var(--bleed, var(--gutter));
+  padding-inline: var(--bleed, var(--gutter));
+  scroll-padding-inline: var(--bleed, var(--gutter));
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   /* 左右の端に向かってなめらかに薄くする（どの画面の幅でも同じ）。
      左：画面の端 20% → 前の 1 枚の右端 55% → 本文の左端からそのまま。
-     右：3 枚目の右端まではそのまま → 4 枚目の左端 55% → 画面の端で 20% */
+     右：本文の右端（4 枚目の右端）まではそのまま → 5 枚目の左端 55% → 画面の端で 20%。
+     スマホは 2 枚と 3 枚目の端が見える並びで、最後だけ右端にそろうので、最後の 1 回を送るあいだに
+     薄くするところを右端にそろう位置まで左へずらす（--end は 0 → 1。js/top.js が送った量に合わせて入れる。
+     PC は --row-w が本文の幅なので、ずらす量は 0） */
+  --fade-shift: calc(var(--end, 0) * (100cqw - var(--row-w)));
   -webkit-mask-image: linear-gradient(to right,
-    rgb(0 0 0 / 0.2) 0, rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - 40px), #000 var(--bleed, var(--gutter)),
-    #000 calc(var(--bleed, var(--gutter)) + min(1040px, 100cqw)), rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) + min(1040px, 100cqw) + 40px), rgb(0 0 0 / 0.2) 100%);
+    rgb(0 0 0 / 0.2) 0,
+    rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - var(--row-gap) + var(--fade-shift)),
+    #000 calc(var(--bleed, var(--gutter)) + var(--fade-shift)),
+    #000 calc(var(--bleed, var(--gutter)) + var(--row-w) + var(--fade-shift)),
+    rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) + var(--row-w) + var(--row-gap) + var(--fade-shift)),
+    rgb(0 0 0 / 0.2) 100%);
   mask-image: linear-gradient(to right,
-    rgb(0 0 0 / 0.2) 0, rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - 40px), #000 var(--bleed, var(--gutter)),
-    #000 calc(var(--bleed, var(--gutter)) + min(1040px, 100cqw)), rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) + min(1040px, 100cqw) + 40px), rgb(0 0 0 / 0.2) 100%);
+    rgb(0 0 0 / 0.2) 0,
+    rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - var(--row-gap) + var(--fade-shift)),
+    #000 calc(var(--bleed, var(--gutter)) + var(--fade-shift)),
+    #000 calc(var(--bleed, var(--gutter)) + var(--row-w) + var(--fade-shift)),
+    rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) + var(--row-w) + var(--row-gap) + var(--fade-shift)),
+    rgb(0 0 0 / 0.2) 100%);
 }
 
 .works-section--carousel:not(.is-expanded) .works::-webkit-scrollbar {
@@ -218,23 +227,9 @@ ul {
   scroll-snap-align: start;
 }
 
-/* All View（一覧、Figma 226:2）：4 列・列の間 40 で本文の幅いっぱい（1440 幅で写真 270）。
-   作品名は写真の下 4、行の間は作品名の下から次の写真まで 24（帯 4 + 19 + 5 のあと 19）。
-   下の Assistant の見出しは、作品名の帯の下から 46（Figma の y=1444） */
-@media (min-width: 768px) {
-  .works-section--carousel.is-expanded .works {
-    grid-template-columns: repeat(4, 1fr);
-    row-gap: 19px;
-    max-width: none;
-  }
-
-  .works-section--carousel.is-expanded .work__title {
-    margin-top: 4px;
-  }
-
-  .works-section--carousel.is-expanded + .works-section {
-    margin-top: 46px;
-  }
+/* 最後の 1 枚は右端（本文の右端）にそろえて止める */
+.works-section--carousel:not(.is-expanded) .work:last-child {
+  scroll-snap-align: end;
 }
 
 /* 一覧のときだけ並びを変える（Figma 226:2）：The wind / moca / Zine / 構造設計、Your BALM. / Palette World / Addictive rhythm。
@@ -265,7 +260,7 @@ ul {
 .works-carousel__prev,
 .works-carousel__next {
   position: absolute;
-  top: calc((min(1040px, 100cqw) - 2 * 40px) / 6);  /* 写真（幅 = 高さ）の真ん中 */
+  top: calc((100cqw - 3 * 40px) / 8);  /* 写真（幅 = 高さ）の真ん中 */
   z-index: 1;
   padding: 0;
   border: 0;
@@ -332,11 +327,12 @@ ul {
   object-fit: cover;
 }
 
-/* 枠の下 24px の帯にキャプション（Figma: Neue Haas Grotesk Display 55 Roman 16px、枠のすぐ下・左端をそろえる） */
-/* 帯（19 + 下 5 = 24。2 行のときは伸びる）。幅は文字ぶんだけにして、ホバーの黒い帯を文字にそろえる。日本語は AXIS */
+/* 枠の下 28px の帯にキャプション（Figma: Neue Haas Grotesk Display 55 Roman 16px、枠の下 4・左端をそろえる） */
+/* 帯（上 4 + 19 + 下 5 = 28。2 行のときは伸びる）。幅は文字ぶんだけにして、ホバーの黒い帯を文字にそろえる。日本語は AXIS */
 .work__title {
   width: fit-content;
   min-height: 19px;
+  margin-top: 4px;
   margin-bottom: 5px;
   font-family: "Neue Haas Grotesk Display", "AXIS Std", sans-serif;
   font-size: 16px;
@@ -1359,11 +1355,11 @@ html.is-lightbox-open {
   }
 
   /* 横一列：2 枚と、3 枚目を画面の右端にうっすら見せて、指で 1 枚ずつ送る（< > は出さない） */
-  /* 左も同じく、送ったあとは前の 1 枚の端が左の余白にうっすら見える（左の余白 20・列の間 13） */
+  /* はっきり見せるのは 2 枚と列の間 1 つ（3 枚目の手前まで）。薄くするところは PC と同じ式（左の余白 20・列の間 13） */
   .works-section--carousel:not(.is-expanded) .works {
+    --row-w: calc(84cqw + 13px);
+    --row-gap: 13px;
     grid-auto-columns: 42%;
-    -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0.2) 0, rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - 13px), #000 var(--bleed, var(--gutter)), #000 calc(100% - 64px), rgb(0 0 0 / 0.55) calc(100% - 51px), rgb(0 0 0 / 0.2) 100%);
-    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.2) 0, rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - 13px), #000 var(--bleed, var(--gutter)), #000 calc(100% - 64px), rgb(0 0 0 / 0.55) calc(100% - 51px), rgb(0 0 0 / 0.2) 100%);
   }
 
   .works-section--carousel:not(.is-expanded) .work {
