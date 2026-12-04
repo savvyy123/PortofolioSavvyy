@@ -16,6 +16,9 @@
     <div class="university-backdrop__item" id="bg-zine" style="--shade: 0.5"><img src="assets/university/zine.webp" alt="" decoding="async"></div>
     <div class="university-backdrop__item" id="bg-the-wind-is-by-my-side" style="--shade: 0.5"><img src="assets/university/the-wind-is-by-my-side.webp" alt="" decoding="async"></div>
     <div class="university-backdrop__item" id="bg-your-balm" style="--shade: 0.5"><img src="assets/university/your-balm.webp" alt="" decoding="async"></div>
+    <!-- 作品ページがまだない授業（Figma 276:36 / 276:2）。写真は Figma の切り抜きのまま -->
+    <div class="university-backdrop__item" id="bg-programming" style="--shade: 0.3"><img src="assets/university/programming.webp" alt="" decoding="async"></div>
+    <div class="university-backdrop__item" id="bg-kozo-sekkei" style="--shade: 0.3"><img src="assets/university/kozo-sekkei.webp" alt="" decoding="async"></div>
   </div>
 
   <header class="header">
@@ -44,9 +47,10 @@
           <li><a class="ls-p15" href="works/palette-world.html" data-bg="palette-world">エクスペリエンスデザイン</a></li>
           <li><a class="ls-p15" href="works/zine.html" data-bg="zine">インフォメーションスケッチ</a></li>
         </ul>
+        <!-- 作品ページがないのでリンクにはせず、ホバーで写真だけ出す（黒い帯は出さない） -->
         <ul>
-          <li><span class="ls-p15">プログラミング</span>基礎</li>
-          <li>構造設計</li>
+          <li><span data-bg="programming"><span class="ls-p15">プログラミング</span>基礎</span></li>
+          <li><span data-bg="kozo-sekkei">構造設計</span></li>
         </ul>
         <ul class="university__wide">
           <li><a href="works/the-wind-is-by-my-side.html" data-bg="the-wind-is-by-my-side">社会<span class="ls-p15">デザイ</span><span class="ls-p30">ンー</span>林 響太朗演<span class="ls-m20">習</span><span class="ls-p30"> </span>(有志参加)</a></li>

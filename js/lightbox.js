@@ -5,7 +5,7 @@
 //  - 左右の < > / ← → キーで前後へ（端まで行ったら反対の端に戻る）
 //  - 3 秒操作がなければ × と < > をフェードアウトし、カーソルも消す。操作があれば戻す
 //
-//  作品ページ：メイン画像（YouTube は除く）と下の写真。同じ写真が 2 回出てくるときは 1 枚として数える
+//  作品ページ：メイン画像・メインの動画（YouTube は除く）と下の写真。同じ写真が 2 回出てくるときは 1 枚として数える
 //    拡大用の高解像度の画像は、同じフォルダの zoom/ に同じ名前で置く
 //    （例：assets/yourBalm/02.webp → assets/yourBalm/zoom/02.webp）。無いときはふつうの画像を出す
 //  Movie：一覧の動画（js/movie.js が付けた data-order = 新しい順に送る）とメインの動画（いま流れている動画を開く）
@@ -14,7 +14,7 @@
 (() => {
   const IDLE_MS = 3000;
 
-  const sources = [...document.querySelectorAll("img.work-hero__image, .work-gallery img, video.movie-tile")]
+  const sources = [...document.querySelectorAll(".work-hero__image:is(img, video), .work-gallery img, video.movie-tile")]
     .map((el, i) => ({ el, order: Number(el.dataset.order ?? i) }))
     .sort((a, b) => a.order - b.order)
     .map(({ el }) => el);
@@ -60,13 +60,13 @@
       <img class="lightbox__image" alt="">
       <video class="lightbox__video" muted loop playsinline hidden></video>
       <button class="lightbox__close" type="button" aria-label="閉じる">
-        <svg width="35.36" height="35.36" viewBox="0 0 35.36 35.36" aria-hidden="true"><path d="M0 35.36 35.36 0M35.36 35.36 0 0" vector-effect="non-scaling-stroke"/></svg>
+        <svg width="50.68" height="41.68" viewBox="0 0 50.68 41.68" aria-hidden="true"><path d="M0 0l17.68 17.68M17.68 24 0 41.68M50.68 0 33 17.68M33 24l17.68 17.68" vector-effect="non-scaling-stroke"/></svg>
       </button>
       <button class="lightbox__prev" type="button" aria-label="前へ">
-        <svg width="17.68" height="35.36" viewBox="0 0 17.68 35.36" aria-hidden="true"><path d="M17.68 0 0 17.68l17.68 17.68"/></svg>
+        <svg width="17.68" height="41.68" viewBox="0 0 17.68 41.68" aria-hidden="true"><path d="M17.68 0 0 17.68M0 24l17.68 17.68"/></svg>
       </button>
       <button class="lightbox__next" type="button" aria-label="次へ">
-        <svg width="17.68" height="35.36" viewBox="0 0 17.68 35.36" aria-hidden="true"><path d="M0 0l17.68 17.68L0 35.36"/></svg>
+        <svg width="17.68" height="41.68" viewBox="0 0 17.68 41.68" aria-hidden="true"><path d="M0 0l17.68 17.68M17.68 24 0 41.68"/></svg>
       </button>
     </div>`;
   document.body.append(box);

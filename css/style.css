@@ -232,17 +232,6 @@ ul {
   scroll-snap-align: end;
 }
 
-/* 一覧のときだけ並びを変える（Figma 226:2）：The wind / moca / Zine / 構造設計、Your BALM. / Palette World / Addictive rhythm。
-   横一列のときは HTML の順（Figma 19:2）。HTML の 4 番目以降を後ろへ回し、6 番目（構造設計）だけ前に残す */
-.works-section--carousel.is-expanded .work {
-  order: 1;
-}
-
-.works-section--carousel.is-expanded .work:nth-child(-n + 3),
-.works-section--carousel.is-expanded .work:nth-child(6) {
-  order: 0;
-}
-
 /* 一覧に切り替えたときと、一列に戻したときに、ふわっと出す */
 .works-section--carousel .works {
   animation: works-in-row 400ms ease;
@@ -255,7 +244,8 @@ ul {
 @keyframes works-in-row { from { opacity: 0; } }
 @keyframes works-in-grid { from { opacity: 0; } }
 
-/* < > ：拡大表示と同じ細い線。写真の上下の真ん中、画面の左右の端から 21.32（Figma 19:2 の > が x=1401。1440 幅で x=21.32〜39 と 1401〜1418.68）。
+/* < > ：拡大表示と同じ形（長さ 25 の細い線 2 本。先はつなげず 6.32 あける。Figma 179:67）。約 18×42。
+   写真の上下の真ん中、画面の左右の端から 21.32（Figma 19:2 の > が x=1401。1440 幅で x=21.32〜39 と 1401〜1418.68）。
    --bleed は本文の端から画面の端（スクロールバーは除く）までの長さ（js/top.js） */
 .works-carousel__prev,
 .works-carousel__next {
@@ -277,6 +267,7 @@ ul {
 .works-carousel__prev svg,
 .works-carousel__next svg {
   display: block;
+  overflow: visible;  /* 線の端の角を切らない（Figma と同じ） */
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
@@ -743,18 +734,19 @@ html.is-lightbox-open {
 
 .lightbox svg {
   display: block;
+  overflow: visible;  /* 線の端の角を切らない（Figma と同じ） */
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
 }
 
-/* × は枠の右上の角に約 35×35（腕の長さ 50） */
+/* × は > と < を向かい合わせた形で、約 51×42。枠の右上の角に置く（Figma 179:67 で x=1269〜1320、y=120〜162） */
 .lightbox__close {
   top: 0;
   right: 0;
 }
 
-/* < > は約 18×35（腕の長さ 25）。枠の上下の真ん中で、外側の端が画面の端から 60（1440 幅で x=60〜78 と 1362〜1380） */
+/* < > は約 18×42（長さ 25 の線 2 本。先は 6.32 あける）。枠の上下の真ん中で、外側の端が画面の端から 60（1440 幅で x=60〜78 と 1362〜1380） */
 .lightbox__prev,
 .lightbox__next {
   top: 50%;
@@ -1507,15 +1499,16 @@ html.is-lightbox-open {
     translate: none;
   }
 
+  /* × は三本線と同じ幅 32 に縮め、上下の真ん中も三本線にそろえる（線の太さは 1.5 のまま） */
   .lightbox .lightbox__close {
     position: fixed;
-    top: 27.2px;
+    top: 25.34px;
     right: var(--gutter);
   }
 
   .lightbox .lightbox__close svg {
-    width: 22.63px;
-    height: 22.63px;
+    width: 32px;
+    height: 26.32px;
   }
 
   .lightbox .lightbox__prev,
