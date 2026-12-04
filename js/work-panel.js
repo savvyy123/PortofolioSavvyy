@@ -3,7 +3,8 @@
 //  - 中身は作品ページ（works/*.html）を読み込んで取り出す：メイン（画像・動画・YouTube）、下の写真、作品情報
 //    作品名は top の作品名（例：Spotify_LyricMotion）をそのまま使う
 //  - 左上の >>（と Esc）：右へたたんで閉じる
-//  - 右上の ↗↙：パネルを画面いっぱいに広げてから、その作品ページへ移る
+//  - 右上の ↗↙：パネルが左（と上）へ伸びて、画面いっぱいの作品ページになる。伸びきったら、その作品ページへ移る
+//    （伸びるあいだは、作品ページの main をパネルの中に入れて見せる。移った先と同じ見た目なので、切り替わりが見えない）
 //  - パネルが出ている間も、左の top はそのまま見て操作できる。別の作品を押すと中身を入れ替える
 //  - スマホ（767px 以下）では使わず、今までどおり作品ページへ移る
 //  - 作品ページを読み込めなかったときも、そのまま作品ページへ移る
@@ -17,10 +18,11 @@
   const body = panel.querySelector(".work-panel__body");
   const collapse = panel.querySelector(".work-panel__collapse");
   const expand = panel.querySelector(".work-panel__expand");
+  const page = panel.querySelector(".work-panel__page");
   const wide = matchMedia("(min-width: 768px)");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const SLIDE_MS = 500;   // 出る・たたむ（css と同じ）
-  const FULL_MS = 450;    // 画面いっぱいに広がる（css と同じ）
+  const FULL_MS = 600;    // 画面いっぱいに広がる（css と同じ）
   const SWAP_MS = 200;    // 中身の入れ替えのフェード（css と同じ）
 
   const pages = new Map();  // href → 読み込んだ作品ページ（Promise）
@@ -99,13 +101,28 @@
   }
 
   // 中身を消す（動画は止めてから）
-  function clear() {
-    body.querySelectorAll("video").forEach((video) => {
+  function clear(box = body) {
+    box.querySelectorAll("video").forEach((video) => {
       video.pause();
       video.removeAttribute("src");
       video.load();
     });
-    body.replaceChildren();
+    box.replaceChildren();
+  }
+
+  // ↗↙ で広げるときに見せる作品ページ：作品ページの main をそのまま入れる
+  // （YouTube は移った先で読み込むので、ここでは入れない。黒い枠だけ残る）
+  function fillPage(doc) {
+    const main = doc.querySelector("main");
+    if (!main) return;
+    const copy = document.importNode(main, true);
+    copy.querySelectorAll("iframe").forEach((frame) => frame.remove());
+    clear(page);
+    page.append(copy);
+    copy.querySelectorAll("video").forEach((video) => {
+      video.muted = true;
+      video.play().catch(() => {});
+    });
   }
 
   // ---- 開く・入れ替える ----
@@ -176,11 +193,19 @@
 
   collapse.addEventListener("click", close);
 
-  // ↗↙：画面いっぱいに広げてから作品ページへ（⌘ / Ctrl クリックなどは、ふつうのリンクのまま新しいタブで）
+  // ↗↙：左へ伸びて画面いっぱいの作品ページになってから、作品ページへ（⌘ / Ctrl クリックなどは、ふつうのリンクのまま新しいタブで）
   expand.addEventListener("click", async (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (panel.classList.contains("is-full")) return;
     const href = expand.href;
+    try {
+      fillPage(await load(expand.getAttribute("href")));
+    } catch (error) {
+      location.href = href;  // 読み込めなかったら、そのまま移る
+      return;
+    }
+    page.getBoundingClientRect();  // 伸びる前の形を一度決めてから伸ばす
     panel.classList.add("is-full");
     await wait(FULL_MS);
     location.href = href;
@@ -197,6 +222,8 @@
 
   // ブラウザの「戻る」でこのページに戻ったとき（前の状態がそのまま出る場合）は、広げる前のパネルに戻す
   addEventListener("pageshow", (event) => {
-    if (event.persisted) panel.classList.remove("is-full");
+    if (!event.persisted) return;
+    panel.classList.remove("is-full");
+    clear(page);
   });
 })();

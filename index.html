@@ -45,6 +45,19 @@
   </header>
 
   <main id="main" class="top">
+    <!-- 最初に流す動画（Figma 19:2：x=18、y=102、1404×789）。Addictive rhythm（SOUND）の冒頭 15 秒を、音なしでくり返す。
+         元の動画（4K・94 秒・772MB）を Web 向けに縮めて書き出した。タグで絞り込んでいるあいだは隠す（js/work-filter.js）。
+         ブラウザは上から順に見て、再生できる最初の 1 本だけを読み込む：
+         スマホ（767px 以下）は 720p（4MB）/ PC は HEVC（5.6MB。Safari・Chrome など）/ HEVC を再生できないブラウザは H.264（7MB）
+         押すと YouTube の映像（全編）を新しいタブで開く -->
+    <a class="top-hero" href="https://youtu.be/8KLStgMfDdo" target="_blank" rel="noopener" aria-label="Addictive rhythm の映像を YouTube で見る">
+      <video class="top-hero__video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="assets/top/sound-movie-720.mp4" type='video/mp4; codecs="avc1.640028"' media="(max-width: 767px)">
+        <source src="assets/top/sound-movie-1080.hevc.mp4" type='video/mp4; codecs="hvc1.1.6.L120.B0"'>
+        <source src="assets/top/sound-movie-1080.mp4" type='video/mp4; codecs="avc1.640028"'>
+      </video>
+    </a>
+
     <!-- 作品は 3 つのまとまりに分ける（Figma: top 19:2）
          画像のトリミングは Figma の配置をそのまま再現（--w/--h が画像の大きさ、--x/--y がずれ。枠に対する %）
          作品ページがまだないものはリンクなし。--tile-bg は画像のうしろの色
@@ -163,7 +176,7 @@
   </main>
 
   <!-- 作品を押すと右から出てくるパネル（Figma 287:111）。中身は js/work-panel.js が作品ページから読み込む。スマホでは使わない
-       >> ：右へたたんで閉じる / ↗↙ ：画面いっぱいに広げて作品ページへ -->
+       >> ：右へたたんで閉じる / ↗↙ ：左へ伸びて画面いっぱいの作品ページになり、そのまま作品ページへ -->
   <aside class="work-panel" id="work-panel" tabindex="-1" inert>
     <button class="work-panel__collapse" type="button" aria-label="パネルを閉じる">
       <svg width="29.25" height="12.63" viewBox="0 0 29.25 12.63" aria-hidden="true"><path d="M0 0l15.25 4.98M0 12.63l15.25-4.98M14 0l15.25 4.98M14 12.63l15.25-4.98"/></svg>
@@ -174,6 +187,8 @@
     <div class="work-panel__scroll">
       <div class="work-panel__body"></div>
     </div>
+    <!-- ↗↙ を押したときに、パネルの中から広がって見せる作品ページ（js/work-panel.js が入れる） -->
+    <div class="work-panel__page" aria-hidden="true"></div>
   </aside>
 
   <script src="js/loading.js"></script>

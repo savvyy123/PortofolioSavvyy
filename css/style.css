@@ -176,22 +176,46 @@ ul {
   padding-bottom: 256px;
 }
 
+/* ---- 最初に流す動画（Figma 19:2）：左右は画面の端から 18（上のバーと同じ）、16:9、上は y=102（バーの下 35） ----
+   動画の下から最初の見出しまでは 54（下の「まとまりの間」のところ）。タグで絞り込んでいるあいだは隠す（js/work-filter.js） */
+.top-hero {
+  display: block;
+  margin-inline: 18px;
+}
+
+/* PC はページの上を 180 あけてあるので、動画はその分（180 - 102）引き上げる。動画を隠したときは、今までどおり y=180 から */
+@media (min-width: 768px) {
+  .top-hero {
+    margin-top: -78px;
+  }
+}
+
+.top-hero__video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #000;  /* 動画の最初は黒い画面なので、読み込むまでも黒 */
+}
+
+
 /* タグで絞り込んだとき（js/work-filter.js）：ほかの作品と、作品が 1 つもないまとまりは隠す。入れ替えるあいだは、ふっと消して出す */
 .top .work[hidden],
-.top .works-section[hidden] {
+.top .works-section[hidden],
+.top .top-hero[hidden] {
   display: none;
 }
 
-.top .works-section {
+.top :is(.works-section, .top-hero) {
   transition: opacity 200ms ease;
 }
 
-.top.is-filtering .works-section {
+.top.is-filtering :is(.works-section, .top-hero) {
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .top .works-section {
+  .top :is(.works-section, .top-hero) {
     transition: none;
   }
 }
@@ -207,6 +231,12 @@ ul {
   margin-top: 64px;
 }
 
+/* 上に動画があるときは、動画の下から 54（Figma 19:2：動画の下 891 → 見出し 945） */
+.top-hero:not([hidden]) + .works-section,
+.top-hero:not([hidden]) ~ .works-section.is-first {
+  margin-top: 54px;
+}
+
 /* 見出し：AXIS Regular 20px。下の写真まで 24（Figma 34 / 0〜10 / 14 → 24 にそろえる） */
 .works-section__title {
   margin-bottom: 24px;
@@ -216,7 +246,7 @@ ul {
   line-height: 2;
 }
 
-/* 見出しの行の右端に「All View」（University ページへ。Figma 209:20：見出しと同じ AXIS Regular 20px） */
+/* 見出しの行の右端に「All View」（押すと 4 列の一覧にして「Close」に変わる。AXIS Regular 13px） */
 .works-section__head {
   display: flex;
   justify-content: space-between;
@@ -234,9 +264,9 @@ ul {
   background: none;
   color: inherit;
   font-family: var(--font-ja);
-  font-size: 20px;
+  font-size: 13px;  /* PC もスマホと同じ 13（見出しとはベースラインでそろえる） */
   font-weight: 400;
-  line-height: 1;  /* ホバーの黒い帯をほかの文字と同じく文字の高さぎりぎりに（見出しとは下端でそろえる） */
+  line-height: 1;  /* ホバーの黒い帯をほかの文字と同じく文字の高さぎりぎりに */
   cursor: pointer;
 }
 
@@ -591,14 +621,15 @@ body.is-loading {
 /* ---- top の作品パネル（Figma 287:111、js/work-panel.js）：作品を押すと右から出る。スマホでは使わない ----
    1440 幅で x=823 から画面の右端まで（幅 617）、上は y=102（上のバーの下 35）、下は画面の下まで。
    右は画面の外へ続く形（右の線と角は見せない）。左の角は上下とも丸く 10。線は 1.5。背景はページと同じ色
-   中身は幅 521（左 43 / 右 53）で、パネルの中だけスクロールする。>> で右へたたむ、↗↙ で画面いっぱいに広げて作品ページへ */
+   中身は幅 521（左 43 / 右 53）で、パネルの中だけスクロールする。>> で右へたたむ。
+   ↗↙ で、パネルが左（と上）へ伸びて画面いっぱいの作品ページになり、そのまま作品ページへ移る（上のバーは残す） */
 .work-panel {
   --panel-ease: cubic-bezier(0.65, 0, 0.35, 1);
   position: fixed;
   top: 102px;
   bottom: 0;
   right: 0;
-  z-index: 30;  /* 上のバー（20）より前。画面いっぱいに広げるときはバーも隠す */
+  z-index: 15;  /* 上のバー（20）より後ろ。画面いっぱいに広げても、バーは作品ページと同じく前に残る */
   width: 617px;
   border: 1.5px solid var(--color-ink);
   border-right: 0;
@@ -619,24 +650,52 @@ body.is-loading {
   outline: none;
 }
 
-/* ↗↙ を押したとき：画面いっぱいに広げ、作品ページと同じ背景色にしてから移る（中身は先に消す） */
+/* ↗↙ を押したとき：パネルの線を左と上へ伸ばして画面いっぱいにする（右の端はそのまま）。
+   パネルの中身（1 列の並び）は消し、かわりに作品ページそのもの（.work-panel__page）を出す */
 .work-panel.is-full {
   top: 0;
-  bottom: 0;
   width: 100%;
   border-color: transparent;
   border-radius: 0;
-  background: var(--color-bg);
-  transition: top 450ms var(--panel-ease), bottom 450ms var(--panel-ease), width 450ms var(--panel-ease),
-              border-radius 450ms var(--panel-ease), border-color 200ms ease, background-color 450ms ease;
+  transition: top 600ms var(--panel-ease), width 600ms var(--panel-ease), border-radius 600ms var(--panel-ease),
+              border-color 400ms ease 200ms;
 }
 
 .work-panel > * {
   transition: opacity 200ms ease;
 }
 
-.work-panel.is-full > * {
+.work-panel.is-full > :not(.work-panel__page) {
   opacity: 0;
+}
+
+/* 作品ページそのもの（js/work-panel.js が作品ページの main を入れる）。画面に固定して置き、パネルの線の内側だけを見せる。
+   パネルが伸びるのと同じ速さで見せる範囲を広げるので、作品ページが左へ広がって見え、最後は画面いっぱいの作品ページになる
+   （上 180 あけるのは作品ページと同じ。上のバーは本物のバーがそのまま前に残る） */
+.work-panel__page {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  padding-top: 180px;
+  overflow: hidden;
+  background: var(--color-bg);
+  /* パネルの線の内側：上 102 + 線 1.5、左は画面の右端から 617 - 線 1.5、下は線 1.5。角は 10 - 線 1.5 */
+  clip-path: inset(103.5px 0 1.5px calc(100% - 615.5px) round 8.5px 0 0 8.5px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.work-panel.is-full .work-panel__page {
+  clip-path: inset(0 0 0 0 round 0);
+  opacity: 1;
+  visibility: visible;
+  transition: clip-path 600ms var(--panel-ease), opacity 250ms ease;
+}
+
+/* YouTube は作品ページへ移ってから読み込むので、ここでは同じ大きさの黒い枠だけ */
+.work-panel__page .work-hero__media {
+  background: #000;
 }
 
 /* >>（Figma x=837〜866、y=128〜141）と ↗↙（x=1389〜1419、y=125〜158）。押せる範囲は 10 ずつ広げる */
@@ -703,7 +762,7 @@ body.is-loading {
 }
 
 /* メイン：作品ページと同じ .work-hero__image（幅いっぱい、900:506）。Figma は 521×293 */
-.work-panel .work-hero__image {
+.work-panel__body .work-hero__image {
   margin-top: 39px;  /* 作品名の行（30）の下から。y=288 */
 }
 
@@ -753,7 +812,8 @@ body.is-loading {
   .work-panel.is-open,
   .work-panel.is-full,
   .work-panel > *,
-  .work-panel__body {
+  .work-panel__body,
+  .work-panel.is-full .work-panel__page {
     transition: none;
   }
 }
@@ -1607,6 +1667,16 @@ html.is-lightbox-open {
 
   .works-section:is(:first-child, .is-first) {
     margin-top: 0;
+  }
+
+  /* 動画：左右は本文と同じ 20。動画の下から最初の見出しまで 40 */
+  .top-hero {
+    margin-inline: var(--gutter);
+  }
+
+  .top-hero:not([hidden]) + .works-section,
+  .top-hero:not([hidden]) ~ .works-section.is-first {
+    margin-top: 40px;
   }
 
   .works-section__title {
