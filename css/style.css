@@ -76,6 +76,13 @@ ul {
   list-style: none;
 }
 
+/* 写真・動画：スマホで長押ししたときの保存のメニューと、ドラッグでの持ち出しを止める（右クリックは js/protect.js） */
+img,
+video {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
 /* ---- top（Figma 19:2、1440px 幅：左右 120 / 4 列 270 / 列間 40）。作品は 3 つのまとまりに分ける ---- */
 
 .header,

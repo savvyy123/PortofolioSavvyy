@@ -178,7 +178,11 @@
   }
 
   // ---- 作品の写真・作品名を押したとき ----
-  document.querySelectorAll('.top .work a[href^="works/"]').forEach((link) => {
+  // 作品ページ（works/ の中）へのリンクだけ。公開サイト（Netlify）ではリンクが works/zine.html → /works/zine のように
+  // 書き換わることがあるので、書き方ではなく行き先で見分ける
+  const workLinks = [...document.querySelectorAll(".top .work a[href]")]
+    .filter((link) => link.origin === location.origin && link.pathname.includes("/works/"));
+  workLinks.forEach((link) => {
     link.addEventListener("click", (event) => {
       // スマホ、新しいタブで開くとき（⌘ / Ctrl / Shift クリック）は、ふつうのリンクのまま
       if (!wide.matches || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
