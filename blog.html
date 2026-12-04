@@ -11,6 +11,14 @@
        位置は各要素の style に --x / --y（Figma の座標から x-120, y-180。ヘッダーの下が原点）で書く。記事を足すときもここに足す -->
   <header class="header">
     <a class="header__name" href="index.html">Ishikawa Sota</a>
+    <!-- タグ：押すと top にその種類の作品だけを並べる（PC の幅 1200 以上で表示。js/work-filter.js） -->
+    <ul class="header__tags">
+      <li><a href="index.html?tag=programming">#Programming</a></li>
+      <li><a href="index.html?tag=font">#Font</a></li>
+      <li><a href="index.html?tag=graphic">#Graphic</a></li>
+      <li><a href="index.html?tag=movie-photo">#Movie/Photo</a></li>
+      <li><a href="index.html?tag=editorial">#Editorial</a></li>
+    </ul>
     <nav class="header__nav" id="site-nav">
       <a href="profile.html">Profile</a>
       <a href="movie.html">Movie</a>

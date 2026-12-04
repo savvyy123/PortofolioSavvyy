@@ -1,6 +1,6 @@
 // ============================================
 //  写真・動画をクリックすると拡大して見せる（Figma 179:67）
-//  - 白い画面の 1200 幅の枠に、切らずに収める
+//  - 背景色（#f2f2f2）の画面の 1200 幅の枠に、切らずに収める
 //  - 右上の × / Esc / 写真の外をクリックで閉じる
 //  - 左右の < > / ← → キーで前後へ（端まで行ったら反対の端に戻る）
 //  - 3 秒操作がなければ × と < > をフェードアウトし、カーソルも消す。操作があれば戻す
@@ -198,7 +198,7 @@
   box.querySelector(".lightbox__prev").addEventListener("click", () => show(current - 1));
   box.querySelector(".lightbox__next").addEventListener("click", () => show(current + 1));
 
-  // 写真・動画とボタン以外（白いところ）をクリックしたら閉じる
+  // 写真・動画とボタン以外（背景のところ）をクリックしたら閉じる
   box.addEventListener("click", (e) => {
     if (!e.target.closest(".lightbox__image, .lightbox__video, button")) close();
   });

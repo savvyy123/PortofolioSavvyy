@@ -20,9 +20,18 @@
     </svg>
   </div>
 
-  <!-- top（Figma: ポートフォリオ / top 19:2、1440px 幅） -->
+  <!-- top（Figma: ポートフォリオ / top 19:2、1440px 幅）。PC のヘッダーはどのページも上に固定した枠付きのバー（Figma 287:111） -->
   <header class="header">
-    <h1 class="header__name">Ishikawa Sota</h1>
+    <!-- 名前を押すと、タグの絞り込みをやめて全部の作品に戻す（js/work-filter.js） -->
+    <h1 class="header__title"><a class="header__name" href="index.html">Ishikawa Sota</a></h1>
+    <!-- タグ：押すと top にその種類の作品だけを並べる（PC の幅 1200 以上で表示。js/work-filter.js） -->
+    <ul class="header__tags">
+      <li><a href="index.html?tag=programming">#Programming</a></li>
+      <li><a href="index.html?tag=font">#Font</a></li>
+      <li><a href="index.html?tag=graphic">#Graphic</a></li>
+      <li><a href="index.html?tag=movie-photo">#Movie/Photo</a></li>
+      <li><a href="index.html?tag=editorial">#Editorial</a></li>
+    </ul>
     <nav class="header__nav" id="site-nav">
       <a href="profile.html">Profile</a>
       <a href="movie.html">Movie</a>
@@ -38,12 +47,14 @@
   <main id="main" class="top">
     <!-- 作品は 3 つのまとまりに分ける（Figma: top 19:2）
          画像のトリミングは Figma の配置をそのまま再現（--w/--h が画像の大きさ、--x/--y がずれ。枠に対する %）
-         作品ページがまだないものはリンクなし。--tile-bg は画像のうしろの色 -->
+         作品ページがまだないものはリンクなし。--tile-bg は画像のうしろの色
+         data-tags は上のバーのタグで絞り込むときの種類（programming / font / graphic / movie-photo / editorial。空白で区切って複数可。
+         空のときは、どのタグにも出さない（名前を押した ALL のときだけ出る）。js/work-filter.js） -->
 
     <section class="works-section">
       <h2 class="works-section__title">Personal Work &amp; Graphic Trial</h2>
       <ul class="works">
-        <li class="work">
+        <li class="work" data-tags="programming">
           <a href="works/spotify-lyric-motion.html">
             <div class="work__thumb">
               <img src="assets/spotify_LyricMotion.webp" alt="Spotify_LyricMotion" style="--w: 244.44%; --h: 158.76%; --x: -77.92%; --y: -33.64%;">
@@ -51,7 +62,7 @@
             <p class="work__title">Spotify_LyricMotion</p>
           </a>
         </li>
-        <li class="work">
+        <li class="work" data-tags="font">
           <div class="work__thumb">
             <img src="assets/top/smoke-fonts.webp" alt="Smoke fonts" style="--w: 100%; --h: 141.58%; --x: -0.05%; --y: -3.49%;">
           </div>
@@ -70,7 +81,7 @@
         <button class="works-carousel__prev" type="button" aria-label="前の作品" aria-controls="university-works"><svg width="17.68" height="41.68" viewBox="0 0 17.68 41.68" aria-hidden="true"><path d="M17.68 0 0 17.68M0 24l17.68 17.68"/></svg></button>
         <button class="works-carousel__next" type="button" aria-label="次の作品" aria-controls="university-works"><svg width="17.68" height="41.68" viewBox="0 0 17.68 41.68" aria-hidden="true"><path d="M0 0l17.68 17.68M17.68 24 0 41.68"/></svg></button>
         <ul class="works" id="university-works">
-          <li class="work">
+          <li class="work" data-tags="movie-photo">
             <a href="works/the-wind-is-by-my-side.html">
               <div class="work__thumb">
                 <img src="assets/TheWindIsByMySide.webp" alt="The wind is by my side." style="--w: 185.55%; --h: 104.37%; --x: -34.83%; --y: -2.22%;">
@@ -78,7 +89,7 @@
               <p class="work__title">The wind is by my side.</p>
             </a>
           </li>
-          <li class="work">
+          <li class="work" data-tags="graphic">
             <a href="works/moca.html">
               <div class="work__thumb work__thumb--cover" style="--tile-bg: #fff;">
                 <img src="assets/moca.webp" alt="moca">
@@ -86,7 +97,7 @@
               <p class="work__title">moca</p>
             </a>
           </li>
-          <li class="work">
+          <li class="work" data-tags="programming editorial">
             <a href="works/zine.html">
               <div class="work__thumb">
                 <img src="assets/Zine.webp" alt="Zine" style="--w: 100%; --h: 133.33%; --x: 0%; --y: -22.68%;">
@@ -94,13 +105,13 @@
               <p class="work__title">Zine</p>
             </a>
           </li>
-          <li class="work">
+          <li class="work" data-tags="programming">
             <div class="work__thumb">
               <img src="assets/top/kozo-sekkei.webp" alt="構造設計" style="--w: 183.5%; --h: 100%; --x: -2.15%; --y: 0.13%;">
             </div>
             <p class="work__title">構造設計</p>
           </li>
-          <li class="work">
+          <li class="work" data-tags="programming">
             <a href="works/your-balm.html">
               <div class="work__thumb">
                 <img src="assets/your-balm.webp" alt="Your BALM." style="--w: 174.62%; --h: 115.28%; --x: -42.65%; --y: -9.97%;">
@@ -108,7 +119,7 @@
               <p class="work__title">Your BALM.</p>
             </a>
           </li>
-          <li class="work">
+          <li class="work" data-tags="programming graphic movie-photo">
             <a href="works/palette-world.html">
               <div class="work__thumb work__thumb--cover">
                 <img src="assets/palette-world.webp" alt="Palette World">
@@ -116,7 +127,7 @@
               <p class="work__title">Palette World</p>
             </a>
           </li>
-          <li class="work">
+          <li class="work" data-tags="graphic font">
             <div class="work__thumb work__thumb--cover" style="--tile-bg: #fff;">
               <img src="assets/top/addictive-rhythm.webp" alt="Addictive rhythm">
             </div>
@@ -129,19 +140,19 @@
     <section class="works-section">
       <h2 class="works-section__title">Assistant work &amp; Part time job</h2>
       <ul class="works">
-        <li class="work">
+        <li class="work" data-tags="">
           <div class="work__thumb">
             <img src="assets/top/takeo-paper-show.webp" alt="竹尾ペーパーショウ「祝と礼―MARK THE MOMENT」" style="--w: 106%; --h: 96.55%; --x: -3%; --y: 1.73%;">
           </div>
           <p class="work__title">竹尾ペーパーショウ<br>「祝と礼―MARK THE MOMENT」</p>
         </li>
-        <li class="work">
+        <li class="work" data-tags="">
           <div class="work__thumb work__thumb--cover" style="--tile-bg: #e9e9e9;">
             <img src="assets/top/mon-takanawa.webp" alt="MoN Takanawa">
           </div>
           <p class="work__title">MoN Takanawa</p>
         </li>
-        <li class="work">
+        <li class="work" data-tags="movie-photo">
           <div class="work__thumb work__thumb--cover">
             <img src="assets/top/takahata-mitsuki.webp" alt="高畑充希 - 酸いも、甘いも">
           </div>
@@ -151,8 +162,24 @@
     </section>
   </main>
 
+  <!-- 作品を押すと右から出てくるパネル（Figma 287:111）。中身は js/work-panel.js が作品ページから読み込む。スマホでは使わない
+       >> ：右へたたんで閉じる / ↗↙ ：画面いっぱいに広げて作品ページへ -->
+  <aside class="work-panel" id="work-panel" tabindex="-1" inert>
+    <button class="work-panel__collapse" type="button" aria-label="パネルを閉じる">
+      <svg width="29.25" height="12.63" viewBox="0 0 29.25 12.63" aria-hidden="true"><path d="M0 0l15.25 4.98M0 12.63l15.25-4.98M14 0l15.25 4.98M14 12.63l15.25-4.98"/></svg>
+    </button>
+    <a class="work-panel__expand" href="#" aria-label="全画面で見る（作品ページへ）">
+      <svg width="29.82" height="32.58" viewBox="0 0 29.82 32.58" aria-hidden="true"><path d="M27.63 0l-8.56 5.17M29.82 1.55l-3.86 9.22M2.19 32.58l8.56-5.17M0 31.03l3.86-9.23M5.41 26.79l19-21"/></svg>
+    </a>
+    <div class="work-panel__scroll">
+      <div class="work-panel__body"></div>
+    </div>
+  </aside>
+
   <script src="js/loading.js"></script>
   <script src="js/top.js"></script>
+  <script src="js/work-filter.js"></script>
+  <script src="js/work-panel.js"></script>
   <script src="js/menu.js"></script>
 </body>
 </html>

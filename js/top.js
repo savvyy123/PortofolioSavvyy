@@ -1,7 +1,7 @@
 // ============================================
 //  top：作品のまとまりを横一列に並べて < > で 1 枚ずつ送る（Spotify のような並び。左右の余白に前後の 1 枚がうっすら見える）
 //  「All View」で 4 列の一覧に切り替え、もう一度押す（Close）と一列に戻す
-//  対象は .works-section--carousel のまとまり。作品が一列に収まるときは < > を出さない
+//  対象は .works-section--carousel のまとまり。作品が一列に収まるとき（4 つ以下）は < > も All View も出さない
 // ============================================
 
 (() => {
@@ -50,6 +50,17 @@
     next.addEventListener("click", () => step(1));
     list.addEventListener("scroll", update, { passive: true });
     new ResizeObserver(update).observe(list);
+    // 作品が 4 つ以下（一列に収まる）ときは、All View を出さない（タグで絞り込んだときなど）
+    function updateMore() {
+      if (toggle) toggle.hidden = list.querySelectorAll(".work:not([hidden])").length < 5;
+    }
+
+    // タグで作品を絞り込んだとき（js/work-filter.js）は、先頭に戻して測り直す
+    document.addEventListener("works:filter", () => {
+      list.scrollLeft = 0;
+      updateMore();
+      update();
+    });
     // 画面の幅が変わったとき（スクロールバーが出たり消えたりしたときも）に測り直す
     new ResizeObserver(setBleed).observe(document.documentElement);
 
@@ -68,6 +79,7 @@
     }
 
     setBleed();
+    updateMore();
     update();
   });
 })();
