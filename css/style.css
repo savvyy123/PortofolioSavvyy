@@ -316,10 +316,10 @@ video {
 
 /* 一覧（All View）と同じ 4 列で、本文の幅いっぱいに 4 枚（1440 幅で写真 270・列の間 40）。右の余白に 5 枚目がうっすら見える。
    送ったあとは、左の余白にも前の 1 枚がうっすら見える（左にも続いているとわかるように）。
-   1 枚ずつ送っても一覧の列にそろって止まり、最後まで送ると最後の 1 枚の右端が本文の右端（All View の右端）にそろう。
+   1 枚ずつ送っても一覧の列にそろって止まり、最後まで送ると最後の 1 枚の右端が All View の右端にそろう（スマホは本文の右端）。
    100cqw は本文の幅（.works-carousel）。
    --bleed-left / --bleed-right は本文の左端・右端から画面の端（スクロールバーは除く）までの長さ（js/top.js が画面の幅に合わせて入れる。
-   ふつうは左右同じ。大きい画面では本文を左へ寄せるので、右のほうが長い）。
+   PC は本文を左へ寄せているので、右のほうが長い）。
    その分だけ左右とも外へ伸ばして画面の端でだけ切れるようにし（margin）、
    写真は本文の端にそろえて止める（padding と scroll-padding-inline） */
 .works-section--carousel:not(.is-expanded) .works {
@@ -342,8 +342,9 @@ video {
      右：本文の右端（4 枚目の右端）まではそのまま → 5 枚目の左端 55% → 画面の端で 20%。
      スマホは 2 枚と 3 枚目の端が見える並びで、最後だけ右端にそろうので、最後の 1 回を送るあいだに
      薄くするところを右端にそろう位置まで左へずらす（--end は 0 → 1。js/top.js が送った量に合わせて入れる。
-     PC は --row-w が本文の幅なので、ずらす量は 0） */
-  --fade-shift: calc(var(--end, 0) * (100cqw - var(--row-w)));
+     PC は最後の 1 枚を All View の右端で止めるので、本文の右端からそこまでずらす（--end-shift。下の PC のところ）） */
+  --end-shift: calc(100cqw - var(--row-w));
+  --fade-shift: calc(var(--end, 0) * var(--end-shift));
   -webkit-mask-image: linear-gradient(to right,
     rgb(0 0 0 / 0.2) 0,
     rgb(0 0 0 / 0.55) calc(var(--bleed-left, var(--gutter)) - var(--row-gap) + var(--fade-shift)),
@@ -376,7 +377,18 @@ video {
   mask-image: none;
 }
 
-/* 最後の 1 枚は右端（本文の右端）にそろえて止める（タグで絞り込んだときは、見えている最後の 1 枚。is-last は js/work-filter.js） */
+/* PC：最後まで送ったら、最後の 1 枚の右端を All View の右端（= > の左端。画面の右端から 21.32 + 18 = 39）にそろえて止める。
+   はっきり見せるところも、最後の 1 回を送るあいだに、本文の右端からそこまで右へずらす（--end-shift） */
+@media (min-width: 768px) {
+  .works-section--carousel:not(.is-expanded) .works {
+    --end-right: calc(21.32px + 17.68px);
+    --end-shift: calc(var(--bleed-right, var(--gutter)) - var(--end-right));
+    padding-right: var(--end-right);
+    scroll-padding-inline: var(--bleed-left, var(--gutter)) var(--end-right);
+  }
+}
+
+/* 最後の 1 枚は右端（スマホは本文の右端、PC は All View の右端）にそろえて止める（タグで絞り込んだときは、見えている最後の 1 枚。is-last は js/work-filter.js） */
 .works-section--carousel:not(.is-expanded) .work:is(:last-child, .is-last) {
   scroll-snap-align: end;
 }
