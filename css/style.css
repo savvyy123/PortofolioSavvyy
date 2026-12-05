@@ -545,6 +545,9 @@ video {
    対象：ヘッダーのメニューと名前 / top の作品タイトル（文字に乗せたとき。写真は別のホバーにする）/ Profile のメール / University の授業名
    帯は上のバーと同じく両端を丸くする（角 90）。丸い端で文字が欠けないように、文字の左右に 0.3 字ずつ広げる。
    伸び縮みは clip-path で見せる範囲を変えて作る（scaleX で縮めると、丸い端までつぶれるため）。
+   帯そのものは border-radius で両端の丸い形にしておき、その上で、端が半円の「窓」（clip-path の inset … round）を動かす。
+   窓の動かない側は帯の外まで 0.6 字広げておくので（帯の高さの半分。どの帯も 0.6 字以下）、帯の丸い端はそのまま見え、動く側の端も半円になる
+   （窓の幅を帯の中だけで変えると、帯が細いあいだは角の丸みが幅の半分までしかとれず、上下が平らな細い棒に見えるため）。
    --band（0 → 1）を動かし、乗せたときは左端から右へ、外したときは右端へ向かって見せる範囲を変える */
 :root {
   --band-time: 350ms;
@@ -582,8 +585,9 @@ a.header__name::before,
   z-index: -1;
   inset: 0 calc(-1 * var(--band-pad));  /* 文字の高さぎりぎり、左右は少し広げる */
   background: var(--color-ink);
-  /* 外したとき：左から縮めて、右端へ抜ける（--band が 1 → 0） */
-  clip-path: inset(0 0 0 calc((1 - var(--band)) * 100%) round var(--band-round, 90px));
+  border-radius: var(--band-round, 90px);
+  /* 外したとき：窓の左端を、帯の左の外（-0.6 字）から右端（100%）へ動かして、右へ抜ける（--band が 1 → 0） */
+  clip-path: inset(0 -0.6em 0 calc((1 - var(--band)) * 100% - var(--band) * 0.6em) round var(--band-round, 90px));
   transition: --band var(--band-time) var(--band-ease);
   pointer-events: none;
 }
@@ -615,8 +619,8 @@ a.header__name::before,
   .profile__text a:is(:hover, :focus-visible)::before,
   .university__courses a:is(:hover, :focus-visible)::before {
     --band: 1;
-    /* 乗せたとき：左端から右へ伸ばす（--band が 0 → 1） */
-    clip-path: inset(0 calc((1 - var(--band)) * 100%) 0 0 round var(--band-round, 90px));
+    /* 乗せたとき：窓の右端を、帯の左端（右から 100%）から右の外（-0.6 字）へ動かして、左から伸ばす（--band が 0 → 1） */
+    clip-path: inset(0 calc((1 - var(--band)) * 100% - var(--band) * 0.6em) 0 -0.6em round var(--band-round, 90px));
   }
 }
 
@@ -627,7 +631,7 @@ a.header__name::before,
 
 .header__tags a[aria-current="true"]::before {
   --band: 1;
-  clip-path: inset(0 calc((1 - var(--band)) * 100%) 0 0 round var(--band-round, 90px));
+  clip-path: inset(0 calc((1 - var(--band)) * 100% - var(--band) * 0.6em) 0 -0.6em round var(--band-round, 90px));
 }
 
 /* University の授業名は字間（0.2em、カタカナだけの名前は 0.15em）が最後の文字のうしろにも付くので、その分だけ帯の右を縮める */
