@@ -231,18 +231,12 @@ video {
   padding-bottom: 256px;
 }
 
-/* ---- 最初に流す動画（Figma 19:2）：左右は画面の端から 18（上のバーと同じ）、16:9、上は y=88（バーの下 18） ----
+/* ---- 最初に流す動画（Figma 19:2） ----
+   PC：画面いっぱい（幅も高さも。角は丸めない）。上のバーは動画の上に重なる（バーは透けていて、動画の上では文字と線が白になる。js/header-tone.js）
+   スマホ：左右は本文と同じ 20、16:9、角は 5（下のスマホのところ）
    動画の下から最初の見出しまでは 54（下の「まとまりの間」のところ）。タグで絞り込んでいるあいだは隠す（js/work-filter.js） */
 .top-hero {
   display: block;
-  margin-inline: 18px;
-}
-
-/* PC はページの上を 180 あけてあるので、動画はその分（180 - 88）引き上げる。動画を隠したときは、今までどおり y=180 から */
-@media (min-width: 768px) {
-  .top-hero {
-    margin-top: calc(88px - 180px);
-  }
 }
 
 .top-hero__video {
@@ -250,8 +244,31 @@ video {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: 10px;  /* 作品の写真と同じ角の丸み（スマホは 5） */
   background: #000;  /* 動画の最初は黒い画面なので、読み込むまでも黒 */
+}
+
+/* PC はページの上を 180 あけてあるので、動画はその分引き上げて y=0 から。動画を隠したときは、今までどおり y=180 から。
+   動画の下には白い帯（文章とロゴ）があり、上の方は黒い画面なので、画面の縦横の比が 16:9 と違っても下は切らない：
+   - 16:9 より縦長の画面：動画を幅いっぱいに出して下にそろえ、上の余りは黒（動画の上の黒とつながる）
+   - 16:9 より横長の画面：幅いっぱいに広げて、はみ出た上（黒いところ）だけを切る */
+@media (min-width: 768px) {
+  .top-hero {
+    margin-top: -180px;
+  }
+
+  .top-hero__video {
+    height: 100vh;
+    height: 100svh;
+    aspect-ratio: auto;
+    object-fit: contain;
+    object-position: 50% 100%;
+  }
+}
+
+@media (min-width: 768px) and (min-aspect-ratio: 16 / 9) {
+  .top-hero__video {
+    object-fit: cover;
+  }
 }
 
 
@@ -588,6 +605,8 @@ a.header__name::before,
   border-radius: var(--band-round, 90px);
   /* 外したとき：窓の左端を、帯の左の外（-0.6 字）から右端（100%）へ動かして、右へ抜ける（--band が 1 → 0） */
   clip-path: inset(0 -0.6em 0 calc((1 - var(--band)) * 100% - var(--band) * 0.6em) round var(--band-round, 90px));
+  /* 帯を出していないとき（--band が 0）は消す。窓が帯の端にちょうど接していて、そこが 1px ほど描かれてしまうため */
+  opacity: calc(var(--band) * 1000);
   transition: --band var(--band-time) var(--band-ease);
   pointer-events: none;
 }
@@ -727,7 +746,7 @@ body.is-loading {
 }
 
 /* ---- top の作品パネル（Figma 287:111、js/work-panel.js）：作品を押すと右から出る。スマホでは使わない ----
-   1440 幅で x=823 から画面の右端まで（幅 617）、上は y=88（上のバーの下 18。top の動画の上端とそろえる）、下は画面の下まで。
+   1440 幅で x=823 から画面の右端まで（幅 617）、上は y=88（上のバーの下 18）、下は画面の下まで。
    右は画面の外へ続く形（右の線と角は見せない。線の太さ分だけ画面の右の外へはみ出させる）。左の角は上下とも丸く 10。線は 1.8（上のバーと同じ）。背景はページと同じ色
    中身は幅 521（左 43 / 右 53）で、パネルの中だけスクロールする。>> で右へたたむ。
    ↗↙ で、パネルが左（と上）へ伸びて画面いっぱいの作品ページになり、そのまま作品ページへ移る（上のバーは残す）
