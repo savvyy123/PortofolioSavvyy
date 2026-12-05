@@ -49,8 +49,9 @@
          元の動画（4K・94 秒・772MB）を Web 向けに縮めて書き出した。タグで絞り込んでいるあいだは隠す（js/work-filter.js）。
          ブラウザは上から順に見て、再生できる最初の 1 本だけを読み込む：
          スマホ（767px 以下）は 720p（4MB）/ PC は HEVC（5.6MB。Safari・Chrome など）/ HEVC を再生できないブラウザは H.264（7MB）
-         押すと YouTube の映像（全編）を新しいタブで開く -->
-    <a class="top-hero" href="https://youtu.be/8KLStgMfDdo" target="_blank" rel="noopener" aria-label="Addictive rhythm の映像を YouTube で見る">
+         押すと、写真の拡大表示と同じ画面の真ん中で YouTube の映像（全編）を流す（data-youtube。js/lightbox.js）。
+         ⌘ / Ctrl / Shift クリックのときは、ふつうのリンクのまま新しいタブで YouTube を開く -->
+    <a class="top-hero" href="https://youtu.be/8KLStgMfDdo" target="_blank" rel="noopener" data-youtube="8KLStgMfDdo" aria-label="Addictive rhythm の映像を見る（YouTube）">
       <video class="top-hero__video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
         <source src="assets/top/sound-movie-720.mp4" type='video/mp4; codecs="avc1.640028"' media="(max-width: 767px)">
         <source src="assets/top/sound-movie-1080.hevc.mp4" type='video/mp4; codecs="hvc1.1.6.L120.B0"'>

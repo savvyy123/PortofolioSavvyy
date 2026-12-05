@@ -5,12 +5,15 @@
 //  - 左右の < > / ← → キーで前後へ（端まで行ったら反対の端に戻る）
 //  - 3 秒操作がなければ × と < > をフェードアウトし、カーソルも消す。操作があれば戻す
 //
+//  まとまり（いっしょに < > で送るもの）ごとに登録する（window.siteLightbox.use）。押したもののまとまりを開く
 //  作品ページ：メイン画像・メインの動画（YouTube は除く）と下の写真。同じ写真が 2 回出てくるときは 1 枚として数える
 //    拡大用の高解像度の画像は、同じフォルダの zoom/ に同じ名前で置く
 //    （例：assets/yourBalm/02.webp → assets/yourBalm/zoom/02.webp）。無いときはふつうの画像を出す
 //  Movie：一覧の動画（js/movie.js が付けた data-order = 新しい順に送る）とメインの動画（いま流れている動画を開く）
-//  top の作品パネル：パネルの中の写真・動画（js/work-panel.js が中身を入れるたびに window.siteLightbox.use で登録する）。
-//    このときは写真を画面の真ん中に出し、背景は透かして、うしろの top とパネルが見えるようにする（lightbox--overlay）
+//  top の作品パネル：パネルの中の写真・動画（js/work-panel.js が中身を入れるたびに登録する）
+//  YouTube：data-youtube に動画の ID を書いたもの（top の動画）。押すと、同じ画面に YouTube を出して流す
+//    （新しいタブで開くとき（⌘ / Ctrl / Shift クリック）は、ふつうのリンクのまま YouTube へ）
+//  top では写真・YouTube を画面の真ん中に出し、背景は透かして、うしろの top が見えるようにする（lightbox--overlay）
 // ============================================
 
 (() => {
@@ -19,8 +22,7 @@
   const srcOf = (el) => el.currentSrc || el.src;
   const zoomUrl = (src) => src.replace(/\/([^/]+)$/, "/zoom/$1");
 
-  let items = [];
-  let indexOf = new Map();
+  let items = [];     // いま開いているまとまり
   let single = true;
 
   // 高解像度の画像を読み込む（1 枚につき 1 回だけ）。読めなかったらふつうの画像を使う
@@ -38,7 +40,7 @@
   }
 
   // ---- 拡大表示の画面（線は Figma と同じ 1.5px の黒）。はじめて使うときに作る ----
-  let box, image, video, closeButton, prevButton, nextButton;
+  let box, image, video, embed, closeButton, prevButton, nextButton;
 
   let current = 0;
   let showing = 0;          // 表示の切り替えごとに増やす（読み込みが遅れて届いたときに古いものを出さないため）
@@ -55,11 +57,33 @@
     video.load();
   }
 
+  // YouTube を止める（iframe ごと外す）
+  function stopEmbed() {
+    embed.hidden = true;
+    embed.replaceChildren();
+  }
+
   function show(index) {
     current = (index + items.length) % items.length;
     const item = items[current];
     const token = ++showing;
 
+    if (item.type === "youtube") {
+      stopVideo();
+      image.hidden = true;
+      video.hidden = true;
+      embed.hidden = false;
+      const frame = document.createElement("iframe");
+      frame.src = `https://www.youtube.com/embed/${item.id}?autoplay=1&rel=0&playsinline=1`;
+      frame.title = item.label;
+      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.allowFullscreen = true;
+      embed.replaceChildren(frame);
+      return;
+    }
+
+    stopEmbed();
     if (item.type === "video") {
       image.hidden = true;
       video.hidden = false;
@@ -103,7 +127,12 @@
     idleTimer = setTimeout(() => box.classList.add("is-idle"), IDLE_MS);
   }
 
-  function open(index, from, viaKeyboard) {
+  function open(group, index, from, viaKeyboard) {
+    items = group.items;
+    single = items.length < 2;
+    prevButton.hidden = single;
+    nextButton.hidden = single;
+    box.classList.toggle("lightbox--overlay", group.overlay);
     opener = from;
     byKeyboard = viaKeyboard;
     // ページで流れている動画は、開いている間止めておく
@@ -121,6 +150,7 @@
     clearTimeout(idleTimer);
     document.documentElement.classList.remove("is-lightbox-open");
     stopVideo();
+    stopEmbed();
     pausedOnPage.forEach((v) => v.play().catch(() => {}));
     pausedOnPage = [];
     if (byKeyboard && opener?.isConnected) opener.focus({ preventScroll: true });
@@ -138,6 +168,7 @@
       <div class="lightbox__frame">
         <img class="lightbox__image" alt="">
         <video class="lightbox__video" muted loop playsinline hidden></video>
+        <div class="lightbox__embed" hidden></div>
         <button class="lightbox__close" type="button" aria-label="閉じる">
           <svg width="50.68" height="41.68" viewBox="0 0 50.68 41.68" aria-hidden="true"><path d="M0 0l17.68 17.68M17.68 24 0 41.68M50.68 0 33 17.68M33 24l17.68 17.68" vector-effect="non-scaling-stroke"/></svg>
         </button>
@@ -153,6 +184,7 @@
 
     image = box.querySelector(".lightbox__image");
     video = box.querySelector(".lightbox__video");
+    embed = box.querySelector(".lightbox__embed");
     closeButton = box.querySelector(".lightbox__close");
     prevButton = box.querySelector(".lightbox__prev");
     nextButton = box.querySelector(".lightbox__next");
@@ -170,12 +202,15 @@
 
     // 写真・動画とボタン以外（背景のところ）をクリックしたら閉じる
     box.addEventListener("click", (e) => {
-      if (!e.target.closest(".lightbox__image, .lightbox__video, button")) close();
+      if (!e.target.closest(".lightbox__image, .lightbox__video, .lightbox__embed iframe, button")) close();
     });
 
     document.addEventListener("keydown", (e) => {
       if (!isOpen()) return;
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") {
+        e.stopImmediatePropagation();  // 拡大表示だけ閉じる（うしろの作品パネルまで閉じない。js/work-panel.js）
+        close();
+      }
       else if (e.key === "ArrowLeft" && !single) show(current - 1);
       else if (e.key === "ArrowRight" && !single) show(current + 1);
     });
@@ -198,60 +233,71 @@
     }, { passive: true });
   }
 
-  // ---- クリック（キーボードでは Enter / Space）で開く ----
-  function makeZoomable(el, getIndex) {
+  // ---- クリック（キーボードでは Enter / Space）で開く。pick() は [まとまり, 何番目] ----
+  function makeZoomable(el, pick) {
     el.classList.add("is-zoomable");
+    // リンク（YouTube）：⌘ / Ctrl / Shift クリックなどは、ふつうのリンクのまま新しいタブで。Enter はリンクのまま click になる
+    if (el.tagName === "A") {
+      el.addEventListener("click", (e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        open(...pick(), el, e.detail === 0);
+      });
+      return;
+    }
     el.tabIndex = 0;
     el.setAttribute("role", "button");
     const label = el.alt || el.getAttribute("aria-label") || "";
     if (el.tagName === "IMG") el.setAttribute("aria-label", `${label}（拡大して見る）`);
-    el.addEventListener("click", () => open(getIndex(), el, false));
+    el.addEventListener("click", () => open(...pick(), el, false));
     el.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(getIndex(), el, true); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(...pick(), el, true); }
     });
   }
 
-  // ---- 拡大して見せる写真・動画のまとまりを登録する（前のまとまりと入れ替える） ----
-  //  overlay: true のときは、写真を画面の真ん中に出し、背景を透かす（top の作品パネル）
+  function itemOf(el) {
+    if (el.dataset.youtube) return { type: "youtube", id: el.dataset.youtube, label: el.getAttribute("aria-label") || "YouTube" };
+    if (el.tagName === "VIDEO") return { type: "video", src: srcOf(el), poster: el.poster, label: el.getAttribute("aria-label") || "" };
+    const src = srcOf(el);
+    return { type: "image", src, zoom: zoomUrl(src), label: el.alt, ready: null };
+  }
+
+  // ---- 写真・動画のまとまりを登録する。overlay: true のときは、画面の真ん中に出して背景を透かす（top） ----
   function use(elements, { overlay = false } = {}) {
     const sources = [...elements]
       .map((el, i) => ({ el, order: Number(el.dataset.order ?? i) }))
       .sort((a, b) => a.order - b.order)
       .map(({ el }) => el);
-    if (sources.length === 0) return;
+    if (sources.length === 0) return null;
     build();
-    if (isOpen()) close();
 
     // 同じもの（src が同じ）はまとめる
-    items = [];
-    indexOf = new Map();
+    const group = { items: [], indexOf: new Map(), overlay };
     sources.forEach((el) => {
-      const src = srcOf(el);
-      if (indexOf.has(src)) return;
-      indexOf.set(src, items.length);
-      items.push(el.tagName === "VIDEO"
-        ? { type: "video", src, poster: el.poster, label: el.getAttribute("aria-label") || "" }
-        : { type: "image", src, zoom: zoomUrl(src), label: el.alt, ready: null });
+      const key = el.dataset.youtube || srcOf(el);
+      if (group.indexOf.has(key)) return;
+      group.indexOf.set(key, group.items.length);
+      group.items.push(itemOf(el));
     });
-    single = items.length < 2;
-    prevButton.hidden = single;
-    nextButton.hidden = single;
-    box.classList.toggle("lightbox--overlay", overlay);
 
     sources.forEach((el) => {
-      const index = indexOf.get(srcOf(el));
-      makeZoomable(el, () => index);
+      const index = group.indexOf.get(el.dataset.youtube || srcOf(el));
+      makeZoomable(el, () => [group, index]);
       // 写真はマウスを乗せた時点で高解像度の画像を読み込み始める
-      if (el.tagName === "IMG") el.addEventListener("pointerenter", () => load(items[index]), { once: true });
+      if (el.tagName === "IMG") el.addEventListener("pointerenter", () => load(group.items[index]), { once: true });
     });
+    return group;
   }
 
   window.siteLightbox = { use };
 
   // ---- このページの写真・動画（作品ページ・Movie） ----
-  use(document.querySelectorAll(".work-hero__image:is(img, video), .work-gallery img, video.movie-tile"));
+  const page = use(document.querySelectorAll(".work-hero__image:is(img, video), .work-gallery img, video.movie-tile"));
 
   // Movie のメインの動画：いま流れている動画を開く
   const hero = document.getElementById("movie-hero");
-  if (hero && box) makeZoomable(hero, () => indexOf.get(srcOf(hero)) ?? 0);
+  if (hero && page) makeZoomable(hero, () => [page, page.indexOf.get(srcOf(hero)) ?? 0]);
+
+  // YouTube を開くもの（top の動画）：1 つずつ、画面の真ん中に出して背景を透かす
+  document.querySelectorAll("[data-youtube]").forEach((el) => use([el], { overlay: true }));
 })();

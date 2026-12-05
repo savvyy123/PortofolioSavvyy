@@ -210,6 +210,7 @@ video {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
+  border-radius: 10px;  /* 作品の写真と同じ角の丸み（スマホは 5） */
   background: #000;  /* 動画の最初は黒い画面なので、読み込むまでも黒 */
 }
 
@@ -1095,9 +1096,28 @@ html.is-lightbox-open {
   transition: opacity 200ms ease;
 }
 
-/* 写真と動画はどちらか一方だけ出す */
+/* YouTube（top の動画を押したとき。js/lightbox.js）：枠に収まる大きさの 16:9 で真ん中に。角はトップの動画と同じ 10 */
+.lightbox__embed {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+
+.lightbox__embed iframe {
+  display: block;
+  width: min(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 10px;
+  background: #000;
+}
+
+/* 写真・動画・YouTube はどれか 1 つだけ出す */
 .lightbox__image[hidden],
-.lightbox__video[hidden] {
+.lightbox__video[hidden],
+.lightbox__embed[hidden] {
   display: none;
 }
 
@@ -1166,6 +1186,11 @@ html.is-lightbox-open {
   .lightbox--overlay .lightbox__frame {
     top: 139px;
     bottom: 139px;
+  }
+
+  /* × は枠の右上の外（枠の上 16）に出して、写真や YouTube（右上に音量・字幕・設定のボタンがある）に重ねない */
+  .lightbox--overlay .lightbox__close {
+    top: calc(-41.68px - 16px);
   }
 }
 
@@ -1742,9 +1767,13 @@ html.is-lightbox-open {
     margin-top: 0;
   }
 
-  /* 動画：左右は本文と同じ 20。動画の下から最初の見出しまで 40 */
+  /* 動画：左右は本文と同じ 20。動画の下から最初の見出しまで 40。角は作品の写真と同じ 5 */
   .top-hero {
     margin-inline: var(--gutter);
+  }
+
+  .top-hero__video {
+    border-radius: 5px;
   }
 
   .top-hero:not([hidden]) + .works-section,
@@ -1937,7 +1966,8 @@ html.is-lightbox-open {
 
   /* 写真の大きさで < > の位置が決まるように、枠いっぱいに広げず写真の大きさにする（2 列にまたがり、< は左端・> は右端にそろう） */
   .lightbox__image,
-  .lightbox__video {
+  .lightbox__video,
+  .lightbox__embed {
     grid-column: 1 / -1;
     grid-row: 1;
     width: auto;
@@ -1945,6 +1975,17 @@ html.is-lightbox-open {
     max-width: calc(100vw - 2 * var(--gutter));
     max-height: calc(100vh - 2 * 80px - 16px - 42px);
     max-height: calc(100dvh - 2 * 80px - 16px - 42px);  /* 画面の高さ（ブラウザのバーを除く）から、上下 80 と < > の段を引く */
+  }
+
+  /* YouTube は大きさを持たないので、左右 20 の幅いっぱいの 16:9 にする。角は作品の写真と同じ 5 */
+  .lightbox__embed {
+    width: calc(100vw - 2 * var(--gutter));
+    container-type: normal;
+  }
+
+  .lightbox__embed iframe {
+    width: 100%;
+    border-radius: 5px;
   }
 
   /* × は三本線と同じ幅 32 に縮め、上下の真ん中も三本線にそろえる（線の太さは 1.5 のまま） */
