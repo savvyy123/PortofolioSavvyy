@@ -6,6 +6,7 @@
 //  - 右上の ↗↙：パネルが左（と上）へ伸びて、画面いっぱいの作品ページになる。伸びきったら、その作品ページへ移る
 //    （伸びるあいだは、作品ページの main をパネルの中に入れて見せる。移った先と同じ見た目なので、切り替わりが見えない）
 //  - パネルが出ている間も、左の top はそのまま見て操作できる。別の作品を押すと中身を入れ替える
+//  - パネルの中の写真・動画を押すと、画面の真ん中に拡大して見せる（js/lightbox.js。背景は透かす）
 //  - スマホ（767px 以下）では使わず、今までどおり作品ページへ移る
 //  - 作品ページを読み込めなかったときも、そのまま作品ページへ移る
 // ============================================
@@ -155,6 +156,8 @@
 
     clear();
     body.append(build(title, doc));
+    // 写真・動画を押したら拡大して見せる（js/lightbox.js）
+    window.siteLightbox?.use(body.querySelectorAll(".work-hero__image:is(img, video), .work-panel__photo img"), { overlay: true });
     scroller.scrollTop = 0;
     body.querySelectorAll("video").forEach((video) => {
       video.muted = true;
@@ -215,8 +218,11 @@
     location.href = href;
   });
 
+  // Esc：拡大表示を開いているときは、そちらだけ閉じる（js/lightbox.js）
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && isOpen()) close();
+    if (event.key !== "Escape" || !isOpen()) return;
+    if (document.documentElement.classList.contains("is-lightbox-open")) return;
+    close();
   });
 
   // 画面がスマホの幅になったら閉じる

@@ -362,6 +362,14 @@ video {
   scroll-snap-align: start;
 }
 
+/* 作品が画面の幅に収まっていて、送る必要がないとき（大きい画面など。is-fit は js/top.js）：
+   端のグラデーションはかけず、全部をはっきり見せる。横にも送らない（< > と All View も出さない） */
+.works-section--carousel.is-fit:not(.is-expanded) .works {
+  overflow-x: hidden;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 /* 最後の 1 枚は右端（本文の右端）にそろえて止める（タグで絞り込んだときは、見えている最後の 1 枚。is-last は js/work-filter.js） */
 .works-section--carousel:not(.is-expanded) .work:is(:last-child, .is-last) {
   scroll-snap-align: end;
@@ -648,15 +656,17 @@ body.is-loading {
    1440 幅で x=823 から画面の右端まで（幅 617）、上は y=102（上のバーの下 35）、下は画面の下まで。
    右は画面の外へ続く形（右の線と角は見せない）。左の角は上下とも丸く 10。線は 1.5。背景はページと同じ色
    中身は幅 521（左 43 / 右 53）で、パネルの中だけスクロールする。>> で右へたたむ。
-   ↗↙ で、パネルが左（と上）へ伸びて画面いっぱいの作品ページになり、そのまま作品ページへ移る（上のバーは残す） */
+   ↗↙ で、パネルが左（と上）へ伸びて画面いっぱいの作品ページになり、そのまま作品ページへ移る（上のバーは残す）
+   Mac より大きい画面（1513 以上。Figma にはない）では、画面に対する割合を 1440 幅のとき（617 / 1440）と同じにして左へ広げる */
 .work-panel {
   --panel-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --panel-w: 617px;
   position: fixed;
   top: 102px;
   bottom: 0;
   right: 0;
   z-index: 15;  /* 上のバー（20）より後ろ。画面いっぱいに広げても、バーは作品ページと同じく前に残る */
-  width: 617px;
+  width: var(--panel-w);
   border: 1.5px solid var(--color-ink);
   border-right: 0;
   border-radius: 10px 0 0 10px;
@@ -664,6 +674,12 @@ body.is-loading {
   visibility: hidden;
   transform: translateX(100%);
   transition: transform 500ms var(--panel-ease), visibility 0s linear 500ms;
+}
+
+@media (min-width: 1513px) {
+  .work-panel {
+    --panel-w: calc(100vw * 617 / 1440);
+  }
 }
 
 .work-panel.is-open {
@@ -705,8 +721,8 @@ body.is-loading {
   padding-top: 180px;
   overflow: hidden;
   background: var(--color-bg);
-  /* パネルの線の内側：上 102 + 線 1.5、左は画面の右端から 617 - 線 1.5、下は線 1.5。角は 10 - 線 1.5 */
-  clip-path: inset(103.5px 0 1.5px calc(100% - 615.5px) round 8.5px 0 0 8.5px);
+  /* パネルの線の内側：上 102 + 線 1.5、左は画面の右端からパネルの幅 - 線 1.5、下は線 1.5。角は 10 - 線 1.5 */
+  clip-path: inset(103.5px 0 1.5px calc(100% - var(--panel-w) + 1.5px) round 8.5px 0 0 8.5px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1120,6 +1136,19 @@ html.is-lightbox-open {
 
 .lightbox__next {
   right: -60px;
+}
+
+/* top の作品パネルから開いたとき（lightbox--overlay。js/work-panel.js。Figma なし）：
+   背景は透かして、うしろの top とパネルが見えるようにする。写真は画面の真ん中（枠の上下を同じ 139 にする。作品ページの 120 と 158 の間） */
+.lightbox--overlay {
+  background: rgb(242 242 242 / 0.8);
+}
+
+@media (min-width: 768px) {
+  .lightbox--overlay .lightbox__frame {
+    top: 139px;
+    bottom: 139px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1872,7 +1901,8 @@ html.is-lightbox-open {
     color: inherit;
   }
 
-  /* ---- 拡大表示（Figma なし）：写真は幅いっぱい、× は右上（メニューの × と同じ位置）、< > は下の左右。スワイプでも前後へ ---- */
+  /* ---- 拡大表示（Figma なし）：写真は左右 20 の幅（と上下 80 のあいだ）に切らずに収め、すぐ下の左右の端に < >（写真の下 16）。
+     写真と < > をひとまとまりにして、画面の上下の真ん中に置く。× は右上（メニューの × と同じ位置）。スワイプでも前後へ ---- */
   .lightbox__frame {
     top: 80px;
     bottom: 80px;
@@ -1880,6 +1910,23 @@ html.is-lightbox-open {
     right: var(--gutter);
     width: auto;
     translate: none;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    align-content: center;
+    row-gap: 16px;
+  }
+
+  /* 写真の大きさで < > の位置が決まるように、枠いっぱいに広げず写真の大きさにする（2 列にまたがり、< は左端・> は右端にそろう） */
+  .lightbox__image,
+  .lightbox__video {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - 2 * var(--gutter));
+    max-height: calc(100vh - 2 * 80px - 16px - 42px);
+    max-height: calc(100dvh - 2 * 80px - 16px - 42px);  /* 画面の高さ（ブラウザのバーを除く）から、上下 80 と < > の段を引く */
   }
 
   /* × は三本線と同じ幅 32 に縮め、上下の真ん中も三本線にそろえる（線の太さは 1.5 のまま） */
@@ -1896,18 +1943,19 @@ html.is-lightbox-open {
 
   .lightbox .lightbox__prev,
   .lightbox .lightbox__next {
-    position: fixed;
-    top: auto;
-    bottom: 22px;
+    position: static;
+    grid-row: 2;
     translate: none;
   }
 
   .lightbox .lightbox__prev {
-    left: var(--gutter);
+    grid-column: 1;
+    justify-self: start;
   }
 
   .lightbox .lightbox__next {
-    right: var(--gutter);
+    grid-column: 2;
+    justify-self: end;
   }
 }
 
