@@ -53,6 +53,9 @@
   --font-en: "Neue Haas Grotesk Display Round", sans-serif;
   --font-ja: "AXIS Std", sans-serif;
   --gutter: 120px;
+  /* 線の太さ（上のバー・作品パネル・< > などのアイコン・スマホの三本線。Figma 19:2 のバーと同じ 1.8）。
+     border で描くとブラウザが 1px や 1.5px に丸めてしまうので、バーとパネルの線は内側の影（box-shadow）で描く */
+  --line: 1.8px;
 }
 
 * {
@@ -117,10 +120,12 @@ video {
   letter-spacing: -0.01em;
 }
 
-/* ---- PC：どのページもヘッダーを上に固定した枠付きのバーにする（Figma 287:111）。スクロールしても画面の上に残る ----
-   1440 幅で x=18〜1422、y=15〜67（高さ 52、線 1.5、角 10）。左右とも画面の端から 18 で、画面の幅に合わせて伸び縮みする。
-   名前は x=49（バーの左端から 31）、nav の右端は x=1405。名前と nav はバーの上下の真ん中に置く。
-   中は透けないように背景色で塗る。本文は今までどおり y=180 から（ページの上を 180 あける）。スマホは今までどおり */
+/* ---- PC：どのページもヘッダーを上に固定した枠付きのバーにする（Figma 19:2）。スクロールしても画面の上に残る ----
+   1440 幅で x=18〜1422、y=18〜70（高さ 52、線 1.8、両端は丸い形（角 90 = 高さの半分で丸くなる））。
+   上・左右とも画面の端から 18 で、画面の幅に合わせて伸び縮みする。
+   名前は x=50（バーの左端から 32）、nav の右端は x=1391.5（両端が丸いので、右は 28.7 あける）。名前と nav はバーの上下の真ん中。
+   中は塗らずに透かす。うしろが暗いところ（動画・暗い写真など）では、文字と線を白にする（js/header-tone.js）。
+   本文は今までどおり y=180 から（ページの上を 180 あける）。スマホは今までどおり */
 .header__tags {
   display: none;
 }
@@ -132,23 +137,58 @@ video {
 
   .header {
     position: fixed;
-    top: 15px;
+    top: 18px;
     left: 18px;
     right: 18px;
-    z-index: 20;  /* 作品パネル（30）より後ろ */
+    z-index: 20;  /* 作品パネル（15）より前 */
     width: auto;
     height: 52px;
     margin: 0;
-    padding: 0 16px 0 29.5px;  /* 名前の左 49 - 18 - 線 1.5 / nav の右 1422 - 線 1.5 - 1404.5（Figma の Blog の枠 1405.3 は文字より 0.8 広い） */
-    border: 1.5px solid var(--color-ink);
-    border-radius: 10px;
-    background: var(--color-bg);
+    padding: 0 30.5px 0 32px;  /* 名前の左 50 - 18 / nav の右 1422 - 1391.5（Figma の Blog の枠 1392.3 は文字より 0.8 広い）。線は内側に重ねて描く */
+    border-radius: 90px;
     align-items: center;
+  }
+
+  /* 線：1 本の線として、うしろの明るさで黒・白を切り替える */
+  .header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 var(--line) currentColor;
+    color: var(--color-ink);
+    pointer-events: none;
+  }
+
+  .header.is-dark-line::before {
+    color: #fff;
+  }
+
+  /* 名前・タグ・nav：うしろが暗いものだけ白に。ホバーの帯と選んでいるタグの帯は白にして、文字を黒に。
+     白黒の切り替えはフェードさせない（文字の color のフェードはホバーの帯のためのもの。js/header-tone.js が切り替えるときだけ止める） */
+  .header .is-on-dark {
+    color: #fff;
+  }
+
+  .header .is-on-dark::before {
+    background: #fff;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .header .is-on-dark:is(:hover, :focus-visible) {
+    color: var(--color-ink);
+  }
+}
+
+@media (min-width: 768px) {
+  .header .is-on-dark[aria-current="true"] {
+    color: var(--color-ink);
   }
 }
 
 /* タグ（#Programming など。Neue Haas Grotesk Display Round 55 Roman 13px、間 13）。押すと top にその種類の作品だけを並べる（js/work-filter.js）。
-   左端は top の 2 列目の写真の左端にそろえる（1440 幅で x=430。どのページでも同じ位置）。nav とベースラインをそろえる。
+   左端は top の 2 列目の写真の左端にそろえる（1440 幅で x=430。どのページでも同じ位置）。ベースラインは nav より 4 下（Figma 19:2）。
    # と / はこの書体（Trial 版）に無いので、ほかの書体で出る（Figma も同じ。そのため幅は Figma と少し違う）。
    幅 1200 未満では nav とぶつかるので出さない */
 @media (min-width: 1200px) {
@@ -157,10 +197,10 @@ video {
     align-items: baseline;
     gap: 13px;
     position: absolute;
-    /* 2 列目の左端：画面の幅（= 100% + バーの左右 36 + 線 3）から本文の幅と列を求め、バーの中の位置に直す */
-    left: calc(50% + 10px - min(1200px, 100% - 201px) / 4);
-    /* nav と同じ高さ 20 の行に置き、ベースラインを nav とそろえる（::before が 20px の行の高さを作る） */
-    top: calc(50% - 10px);
+    /* 2 列目の左端：画面の幅（= 100% + バーの左右 36）から本文の幅と列を求め、バーの中の位置に直す */
+    left: calc(50% + 10px - min(1200px, 100% - 204px) / 4);
+    /* nav と同じ高さ 20 の行（::before が 20px の行の高さを作る）を、nav から 4 下げて置く（Figma 19:2：タグの枠 y=44、nav の枠 y=32） */
+    top: calc(50% - 10px + 4px);
     font-size: 20px;
     font-weight: 400;
     line-height: 1;
@@ -179,10 +219,10 @@ video {
 }
 
 /* Mac より大きい画面（1513 以上）：タグを top の作品の 2 列目の左端（x=364 = 動画の左 18 + 36 + 写真 270 + 列の間 40）にそろえる。
-   バーの中の位置に直すので、バーの左 18 と線 1.5 を引く。バーはどのページも同じなので、ほかのページでも同じ位置 */
+   バーの中の位置に直すので、バーの左 18 を引く。バーはどのページも同じなので、ほかのページでも同じ位置 */
 @media (min-width: 1513px) {
   .header__tags {
-    left: calc(36px - 1.5px + 270px + 40px);
+    left: calc(36px + 270px + 40px);
   }
 }
 
@@ -191,17 +231,17 @@ video {
   padding-bottom: 256px;
 }
 
-/* ---- 最初に流す動画（Figma 19:2）：左右は画面の端から 18（上のバーと同じ）、16:9、上は y=102（バーの下 35） ----
+/* ---- 最初に流す動画（Figma 19:2）：左右は画面の端から 18（上のバーと同じ）、16:9、上は y=88（バーの下 18） ----
    動画の下から最初の見出しまでは 54（下の「まとまりの間」のところ）。タグで絞り込んでいるあいだは隠す（js/work-filter.js） */
 .top-hero {
   display: block;
   margin-inline: 18px;
 }
 
-/* PC はページの上を 180 あけてあるので、動画はその分（180 - 102）引き上げる。動画を隠したときは、今までどおり y=180 から */
+/* PC はページの上を 180 あけてあるので、動画はその分（180 - 88）引き上げる。動画を隠したときは、今までどおり y=180 から */
 @media (min-width: 768px) {
   .top-hero {
-    margin-top: -78px;
+    margin-top: calc(88px - 180px);
   }
 }
 
@@ -339,8 +379,8 @@ video {
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   /* 左右の端に向かってなめらかに薄くする（どの画面の幅でも同じ）。
-     左：画面の端 20% → 前の 1 枚の右端 55% → 本文の左端からそのまま。
-     右：本文の右端（4 枚目の右端）まではそのまま → 5 枚目の左端 55% → 画面の端で 20%。
+     左：画面の端 20% → 前の 1 枚の右端からそのまま。
+     右：5 枚目の左端（スマホは 3 枚目の左端）まではそのまま → 画面の端で 20%（はみ出している 1 枚の上だけで薄くする）。
      スマホは 2 枚と 3 枚目の端が見える並びで、最後だけ右端にそろうので、最後の 1 回を送るあいだに
      薄くするところを右端にそろう位置まで左へずらす（--end は 0 → 1。js/top.js が送った量に合わせて入れる。
      PC は最後の 1 枚を All View の右端で止めるので、本文の右端からそこまでずらす（--end-shift。下の PC のところ）） */
@@ -348,17 +388,13 @@ video {
   --fade-shift: calc(var(--end, 0) * var(--end-shift));
   -webkit-mask-image: linear-gradient(to right,
     rgb(0 0 0 / 0.2) 0,
-    rgb(0 0 0 / 0.55) calc(var(--bleed-left, var(--gutter)) - var(--row-gap) + var(--fade-shift)),
-    #000 calc(var(--bleed-left, var(--gutter)) + var(--fade-shift)),
-    #000 calc(var(--bleed-left, var(--gutter)) + var(--row-w) + var(--fade-shift)),
-    rgb(0 0 0 / 0.55) calc(var(--bleed-left, var(--gutter)) + var(--row-w) + var(--row-gap) + var(--fade-shift)),
+    #000 calc(var(--bleed-left, var(--gutter)) - var(--row-gap) + var(--fade-shift)),
+    #000 calc(var(--bleed-left, var(--gutter)) + var(--row-w) + var(--row-gap) + var(--fade-shift)),
     rgb(0 0 0 / 0.2) 100%);
   mask-image: linear-gradient(to right,
     rgb(0 0 0 / 0.2) 0,
-    rgb(0 0 0 / 0.55) calc(var(--bleed-left, var(--gutter)) - var(--row-gap) + var(--fade-shift)),
-    #000 calc(var(--bleed-left, var(--gutter)) + var(--fade-shift)),
-    #000 calc(var(--bleed-left, var(--gutter)) + var(--row-w) + var(--fade-shift)),
-    rgb(0 0 0 / 0.55) calc(var(--bleed-left, var(--gutter)) + var(--row-w) + var(--row-gap) + var(--fade-shift)),
+    #000 calc(var(--bleed-left, var(--gutter)) - var(--row-gap) + var(--fade-shift)),
+    #000 calc(var(--bleed-left, var(--gutter)) + var(--row-w) + var(--row-gap) + var(--fade-shift)),
     rgb(0 0 0 / 0.2) 100%);
 }
 
@@ -432,7 +468,7 @@ video {
   overflow: visible;  /* 線の端の角を切らない（Figma と同じ） */
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.8;
 }
 
 /* 端まで来た側、一覧のときは消す */
@@ -454,7 +490,7 @@ video {
 
 .works-carousel__prev:focus-visible,
 .works-carousel__next:focus-visible {
-  outline: 1.5px solid var(--color-ink);
+  outline: 1.8px solid var(--color-ink);
   outline-offset: 4px;
 }
 
@@ -672,8 +708,8 @@ body.is-loading {
 }
 
 /* ---- top の作品パネル（Figma 287:111、js/work-panel.js）：作品を押すと右から出る。スマホでは使わない ----
-   1440 幅で x=823 から画面の右端まで（幅 617）、上は y=102（上のバーの下 35）、下は画面の下まで。
-   右は画面の外へ続く形（右の線と角は見せない）。左の角は上下とも丸く 10。線は 1.5。背景はページと同じ色
+   1440 幅で x=823 から画面の右端まで（幅 617）、上は y=88（上のバーの下 18。top の動画の上端とそろえる）、下は画面の下まで。
+   右は画面の外へ続く形（右の線と角は見せない。線の太さ分だけ画面の右の外へはみ出させる）。左の角は上下とも丸く 10。線は 1.8（上のバーと同じ）。背景はページと同じ色
    中身は幅 521（左 43 / 右 53）で、パネルの中だけスクロールする。>> で右へたたむ。
    ↗↙ で、パネルが左（と上）へ伸びて画面いっぱいの作品ページになり、そのまま作品ページへ移る（上のバーは残す）
    Mac より大きい画面（1513 以上。Figma にはない）では、画面に対する割合を 1440 幅のとき（617 / 1440）と同じにして左へ広げる */
@@ -681,15 +717,14 @@ body.is-loading {
   --panel-ease: cubic-bezier(0.65, 0, 0.35, 1);
   --panel-w: 617px;
   position: fixed;
-  top: 102px;
+  top: 88px;
   bottom: 0;
-  right: 0;
+  right: calc(-1 * var(--line));
   z-index: 15;  /* 上のバー（20）より後ろ。画面いっぱいに広げても、バーは作品ページと同じく前に残る */
-  width: var(--panel-w);
-  border: 1.5px solid var(--color-ink);
-  border-right: 0;
+  width: calc(var(--panel-w) + var(--line));
   border-radius: 10px 0 0 10px;
   background: var(--color-bg);
+  box-shadow: inset 0 0 0 var(--line) var(--color-ink);
   visibility: hidden;
   transform: translateX(100%);
   transition: transform 500ms var(--panel-ease), visibility 0s linear 500ms;
@@ -715,11 +750,11 @@ body.is-loading {
    パネルの中身（1 列の並び）は消し、かわりに作品ページそのもの（.work-panel__page）を出す */
 .work-panel.is-full {
   top: 0;
-  width: 100%;
-  border-color: transparent;
+  width: calc(100% + var(--line));
   border-radius: 0;
+  box-shadow: inset 0 0 0 var(--line) transparent;
   transition: top 600ms var(--panel-ease), width 600ms var(--panel-ease), border-radius 600ms var(--panel-ease),
-              border-color 400ms ease 200ms;
+              box-shadow 400ms ease 200ms;
 }
 
 .work-panel > * {
@@ -740,8 +775,8 @@ body.is-loading {
   padding-top: 180px;
   overflow: hidden;
   background: var(--color-bg);
-  /* パネルの線の内側：上 102 + 線 1.5、左は画面の右端からパネルの幅 - 線 1.5、下は線 1.5。角は 10 - 線 1.5 */
-  clip-path: inset(103.5px 0 1.5px calc(100% - var(--panel-w) + 1.5px) round 8.5px 0 0 8.5px);
+  /* パネルの線の内側：上 88 + 線 1.8、左は画面の右端からパネルの幅 - 線 1.8、下は線 1.8。角は 10 - 線 1.8 */
+  clip-path: inset(89.8px 0 1.8px calc(100% - var(--panel-w) + 1.8px) round 8.2px 0 0 8.2px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -773,13 +808,13 @@ body.is-loading {
 }
 
 .work-panel__collapse {
-  top: 14.5px;  /* 128 - 102 - 線 1.5 - 10 */
-  left: 2.5px;  /* 837 - 823 - 線 1.5 - 10 */
+  top: 16px;  /* Figma 287:111 で 128 - パネルの上 102 - 10 */
+  left: 4px;  /* 837 - 823 - 10 */
 }
 
 .work-panel__expand {
-  top: 11.5px;   /* 125 - 102 - 線 1.5 - 10 */
-  right: 11.18px;  /* 画面の右端から 1440 - 1418.82 - 10 */
+  top: 13px;   /* Figma 287:111 で 125 - パネルの上 102 - 10 */
+  right: calc(11.18px + var(--line));  /* 画面の右端から 1440 - 1418.82 - 10（パネルは線の分だけ画面の外へはみ出している） */
 }
 
 .work-panel__collapse svg,
@@ -788,26 +823,26 @@ body.is-loading {
   overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.8;
 }
 
 .work-panel__collapse:focus-visible,
 .work-panel__expand:focus-visible {
-  outline: 1.5px solid var(--color-ink);
+  outline: 1.8px solid var(--color-ink);
   outline-offset: -4px;
 }
 
 /* 中身はアイコンの帯の下（y=179）から。スクロールしても >> と ↗↙ にかぶらない。左下の丸い角で中身を切る */
 .work-panel__scroll {
   position: absolute;
-  inset: 75.5px 0 0;
+  inset: 77px var(--line) var(--line);  /* 上は Figma 287:111 で 179 - パネルの上 102。左右と下は線の内側（右の線は画面の外） */
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-bottom-left-radius: 8.5px;
+  border-bottom-left-radius: 8.2px;
 }
 
 .work-panel__body {
-  padding: 40px 53px 80px 41.5px;  /* 作品名の行の上が y=219（102 + 線 1.5 + 75.5 + 40）。中身は x=866〜1387 */
+  padding: 40px 53px 80px 41.2px;  /* 作品名の行の上はパネルの上から 117（77 + 40。Figma 287:111 で y=219）。中身は x=866〜1387（866 - 823 - 線 1.8） */
   transition: opacity 200ms ease;
 }
 
@@ -1048,7 +1083,7 @@ body.is-loading {
 /* キーボードで選んだときの目印は、線と同じ細い黒線に */
 .is-zoomable:focus-visible,
 .lightbox button:focus-visible {
-  outline: 1.5px solid var(--color-ink);
+  outline: 1.8px solid var(--color-ink);
   outline-offset: 4px;
 }
 
@@ -1152,7 +1187,7 @@ html.is-lightbox-open {
   overflow: visible;  /* 線の端の角を切らない（Figma と同じ） */
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.8;
 }
 
 /* × は > と < を向かい合わせた形で、約 51×42。枠の右上の角に置く（Figma 179:67 で x=1269〜1320、y=120〜162） */
@@ -1671,27 +1706,30 @@ html.is-lightbox-open {
     padding-top: 23px;
   }
 
-  /* 三本線：幅 32、線 1.5、y=27 / 38.5 / 50 */
+  /* 三本線：幅 32、線 1.8、線の真ん中が y=27 / 38.5 / 50 */
   .header__menu {
     display: block;
     position: absolute;
-    top: 26.25px;
+    top: calc(27px - var(--line) / 2);
     right: 0;
     z-index: 41;
     width: 32px;
-    height: 24.5px;
+    height: calc(23px + var(--line));
     padding: 0;
     border: 0;
     background: none;
     cursor: pointer;
   }
 
+  /* 線は高さ 0 の箱の影で描く（高さ 1.8 の箱だと、ブラウザが位置を丸めて 3 本の太さがそろわないため）。
+     影は線の真ん中から上下左右に 0.9 ずつ広がるので、箱はその分内側に置く（見た目の幅は 32） */
   .header__menu span {
     position: absolute;
-    left: 0;
-    width: 32px;
-    height: 1.5px;
-    background: var(--color-ink);
+    left: calc(var(--line) / 2);
+    width: calc(32px - var(--line));
+    height: 0;
+    margin-top: calc(var(--line) / 2);
+    box-shadow: 0 0 0 calc(var(--line) / 2) var(--color-ink);
     transition: transform 300ms var(--band-ease), opacity 200ms ease;
   }
 
@@ -1753,7 +1791,7 @@ html.is-lightbox-open {
     width: 165px;
   }
 
-  /* ---- top（Figma 162:213）：2 列・列の間 13・タイトル 10px（写真の下 4）。
+  /* ---- top（Figma 162:213）：2 列（作品は横一列と同じ大きさ）・列の間 13・タイトル 10px（写真の下 4）。
      見出しは PC の 0.63 倍（13px）、まとまりの間は 56 ---- */
   .top {
     padding-bottom: 80px;
@@ -1794,8 +1832,9 @@ html.is-lightbox-open {
     font-size: 13px;
   }
 
+  /* 作品の大きさは、どのまとまりも横一列（University）と同じ本文の幅の 42%（393 幅で 148）。2 列で左にそろえ、右は少しあく */
   .works {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, 42%);
     column-gap: 13px;
     row-gap: 20px;
   }
@@ -1988,7 +2027,7 @@ html.is-lightbox-open {
     border-radius: 5px;
   }
 
-  /* × は三本線と同じ幅 32 に縮め、上下の真ん中も三本線にそろえる（線の太さは 1.5 のまま） */
+  /* × は三本線と同じ幅 32 に縮め、上下の真ん中も三本線にそろえる（線の太さはほかと同じ 1.8） */
   .lightbox .lightbox__close {
     position: fixed;
     top: 25.34px;

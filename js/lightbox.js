@@ -2,7 +2,7 @@
 //  写真・動画をクリックすると拡大して見せる（Figma 179:67）
 //  - 背景色（#f2f2f2）の画面の 1200 幅の枠に、切らずに収める
 //  - 右上の × / Esc / 写真の外をクリックで閉じる
-//  - 左右の < > / ← → キーで前後へ（端まで行ったら反対の端に戻る）
+//  - 左右の < > / ← → キー / スワイプで前後へ。最初と最後では止まり（反対の端には戻らない）、そちら側の矢印は消す
 //  - 3 秒操作がなければ × と < > をフェードアウトし、カーソルも消す。操作があれば戻す
 //
 //  まとまり（いっしょに < > で送るもの）ごとに登録する（window.siteLightbox.use）。押したもののまとまりを開く
@@ -63,8 +63,18 @@
     embed.replaceChildren();
   }
 
+  // 最初では < を、最後では > を消す
+  function updateArrows() {
+    prevButton.hidden = current === 0;
+    nextButton.hidden = current === items.length - 1;
+    // 押した矢印が消えたときは、フォーカスを拡大表示の画面に戻す
+    if (document.activeElement?.hidden) box.focus({ preventScroll: true });
+  }
+
   function show(index) {
-    current = (index + items.length) % items.length;
+    if (index < 0 || index >= items.length) return;  // 端では止まる
+    current = index;
+    updateArrows();
     const item = items[current];
     const token = ++showing;
 
@@ -114,10 +124,8 @@
       image.classList.remove("is-loading");
     });
     // 前後も先に読み込んでおく
-    if (!single) {
-      load(items[(current + 1) % items.length]);
-      load(items[(current - 1 + items.length) % items.length]);
-    }
+    if (current + 1 < items.length) load(items[current + 1]);
+    if (current > 0) load(items[current - 1]);
   }
 
   // ---- 3 秒操作がなければ × と < > とカーソルを隠す ----
@@ -130,8 +138,6 @@
   function open(group, index, from, viaKeyboard) {
     items = group.items;
     single = items.length < 2;
-    prevButton.hidden = single;
-    nextButton.hidden = single;
     box.classList.toggle("lightbox--overlay", group.overlay);
     opener = from;
     byKeyboard = viaKeyboard;
