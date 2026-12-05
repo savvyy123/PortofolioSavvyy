@@ -542,10 +542,20 @@ video {
 
 /* ---- 文字のホバー：黒い帯が左から伸びるのと同時に、文字が白くフェードインする ----
    外したら、帯が右へ縮んで抜けるのと同時に文字が元の色へ戻る
-   対象：ヘッダーのメニューと名前 / top の作品タイトル（文字に乗せたとき。写真は別のホバーにする）/ Profile のメール / University の授業名 */
+   対象：ヘッダーのメニューと名前 / top の作品タイトル（文字に乗せたとき。写真は別のホバーにする）/ Profile のメール / University の授業名
+   帯は上のバーと同じく両端を丸くする（角 90）。丸い端で文字が欠けないように、文字の左右に 0.3 字ずつ広げる。
+   伸び縮みは clip-path で見せる範囲を変えて作る（scaleX で縮めると、丸い端までつぶれるため）。
+   --band（0 → 1）を動かし、乗せたときは左端から右へ、外したときは右端へ向かって見せる範囲を変える */
 :root {
   --band-time: 350ms;
   --band-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --band-pad: 0.3em;
+}
+
+@property --band {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }
 
 a.header__name,
@@ -570,12 +580,17 @@ a.header__name::before,
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0;  /* 文字の幅と高さぎりぎり */
+  inset: 0 calc(-1 * var(--band-pad));  /* 文字の高さぎりぎり、左右は少し広げる */
   background: var(--color-ink);
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform var(--band-time) var(--band-ease);
+  /* 外したとき：左から縮めて、右端へ抜ける（--band が 1 → 0） */
+  clip-path: inset(0 0 0 calc((1 - var(--band)) * 100%) round var(--band-round, 90px));
+  transition: --band var(--band-time) var(--band-ease);
   pointer-events: none;
+}
+
+/* 作品タイトルは 2 行になることがあるので、角は 1 行の高さの半分（1 行なら両端が丸くなる） */
+.work__title {
+  --band-round: 0.5lh;
 }
 
 /* マウスのある画面だけ（スマホでタップしたあとに帯が残らないように） */
@@ -599,9 +614,9 @@ a.header__name::before,
   .works-section__more:is(:hover, :focus-visible)::before,
   .profile__text a:is(:hover, :focus-visible)::before,
   .university__courses a:is(:hover, :focus-visible)::before {
-    transform: scaleX(1);
-    transform-origin: left center;
-    transition: transform var(--band-time) var(--band-ease);
+    --band: 1;
+    /* 乗せたとき：左端から右へ伸ばす（--band が 0 → 1） */
+    clip-path: inset(0 calc((1 - var(--band)) * 100%) 0 0 round var(--band-round, 90px));
   }
 }
 
@@ -611,17 +626,17 @@ a.header__name::before,
 }
 
 .header__tags a[aria-current="true"]::before {
-  transform: scaleX(1);
-  transform-origin: left center;
+  --band: 1;
+  clip-path: inset(0 calc((1 - var(--band)) * 100%) 0 0 round var(--band-round, 90px));
 }
 
 /* University の授業名は字間（0.2em、カタカナだけの名前は 0.15em）が最後の文字のうしろにも付くので、その分だけ帯の右を縮める */
 .university__courses a::before {
-  right: 0.2em;
+  right: calc(0.2em - var(--band-pad));
 }
 
 .university__courses a.ls-p15::before {
-  right: 0.15em;
+  right: calc(0.15em - var(--band-pad));
 }
 
 @media (prefers-reduced-motion: reduce) {
