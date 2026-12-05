@@ -255,25 +255,17 @@ video {
 
 /* PC はページの上を 180 あけてあるので、動画はその分引き上げて y=0 から。動画を隠したときは、今までどおり y=180 から。
    動画の下には白い帯（文章とロゴ）があり、上の方は黒い画面なので、画面の縦横の比が 16:9 と違っても下は切らない：
-   - 16:9 より縦長の画面：動画を幅いっぱいに出して下にそろえ、上の余りは黒（動画の上の黒とつながる）
-   - 16:9 より横長の画面：幅いっぱいに広げて、はみ出た上（黒いところ）だけを切る */
+   - 16:9 より縦長の画面（縦向きのタブレットなど）：幅いっぱいの 16:9 のまま。上に黒い余りは足さない（動画の下から本文が続く）
+   - 16:9 より横長の画面：高さは画面まで。幅いっぱいに広げて、はみ出た上（黒いところ）だけを切る */
 @media (min-width: 768px) {
   .top-hero {
     margin-top: -180px;
   }
 
   .top-hero__video {
-    height: 100vh;
-    height: 100svh;
-    aspect-ratio: auto;
-    object-fit: contain;
+    max-height: 100vh;
+    max-height: 100svh;
     object-position: 50% 100%;
-  }
-}
-
-@media (min-width: 768px) and (min-aspect-ratio: 16 / 9) {
-  .top-hero__video {
-    object-fit: cover;
   }
 }
 
