@@ -1236,7 +1236,7 @@ html.is-lightbox-open {
   }
 }
 
-/* ---- Movie ページ（Figma 71:120） ---- */
+/* ---- Movie ページ（Figma 232:2） ---- */
 
 /* メイン：縦動画も切らずに見せる */
 .movie-hero video {
@@ -1273,6 +1273,12 @@ html.is-lightbox-open {
   width: calc(338 / 600 * 100%);
   aspect-ratio: 338 / 600;
   margin-inline: auto;
+}
+
+/* となりに横動画が 2 本並ぶ縦動画（js/movie.js）は、その 2 本と 1 つのすき間をあわせた高さにして、左右の段をそろえる（Figma 232:2）。
+   1440 幅で 382×679（列の幅 597 → 横動画の高さ 336.3 × 2 + 6） */
+.movie-tile--tall {
+  width: calc((2 * 338 / 600 * 100% + 6px) * 338 / 600);
 }
 
 /* ---- Profile（Figma 74:2：本文は中央の 902px 幅） ---- */

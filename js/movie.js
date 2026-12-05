@@ -1,6 +1,8 @@
 // ============================================
 //  Movie ページ
 //  - 一覧：日付の新しい順に、2 列のうち下端が上にある方へ詰めて並べる
+//    縦動画は、となりの列に横動画が 2 本並ぶときは、その 2 本分の高さにして、左右の段をそろえる（Figma 232:2）
+//    となりに横動画が 2 本ないとき（いちばん下など）は、ふつうの大きさ（338×600）
 //  - 一覧の動画：画面に見えているものだけ再生（音なし・ループ）
 //  - メイン：新しい順に 1 本ずつ再生し、最後まで行ったら最初に戻る
 // ============================================
@@ -35,10 +37,12 @@ const MOVIES = [
   const columns = [...document.querySelectorAll(".movie-grid__col")];
   const tiles = [];
 
-  layoutColumns(movies).forEach(({ movie: m, column: i }) => {
+  const placed = layoutColumns(movies);
+  const tall = tallVerticals(placed);
+  placed.forEach(({ movie: m, column: i }) => {
 
     const video = document.createElement("video");
-    video.className = "movie-tile" + (m.vertical ? " movie-tile--vertical" : "");
+    video.className = "movie-tile" + (m.vertical ? " movie-tile--vertical" : "") + (tall.has(m) ? " movie-tile--tall" : "");
     video.src = src(m);
     video.poster = poster(m);
     video.muted = true;
@@ -82,8 +86,9 @@ const MOVIES = [
 // 見つからないとき（縦動画ばかりが続くなど）は、段で組み立てる方法に切り替える
 // 戻り値：置く順の [{ movie, column }]（column は 0 = 左 / 1 = 右）
 function layoutColumns(movies) {
-  const H = 338 / 600, V = 1, EPS = 1e-6;  // 列幅を 1 としたときの高さ
+  const H = 338 / 600, EPS = 1e-6;  // 列幅を 1 としたときの高さ
   const G = 6 / 597;      // 動画どうしのすき間 6px（列幅 597px のとき）
+  const V = 2 * H + G;    // 縦動画は横動画 2 本分の高さ（tallVerticals）
   const LOOKAHEAD = 4;     // 何本先まで順番を入れ替えてよいか
   const MAX_DIFF = 1.2;    // 左右の列の長さの差の上限
   const MAX_STEPS = 300000;
@@ -116,8 +121,25 @@ function layoutColumns(movies) {
   return best || layoutByRows(movies);
 }
 
+// ---- 縦動画を横動画 2 本分の高さにするか ----
+// となりの列で、縦動画の上端から 2 本分の高さのあいだに横動画が 2 本始まるときだけ、2 本分の高さにする
+// 戻り値：2 本分の高さにする縦動画の Set
+function tallVerticals(placed) {
+  const H = 338 / 600, G = 6 / 597, TALL = 2 * H + G, EPS = 1e-6;
+  const heights = [0, 0];
+  const items = placed.map(({ movie, column }) => {
+    const size = movie.vertical ? TALL : H;
+    const item = { movie, column, top: heights[column], size };
+    heights[column] += size + G;
+    return item;
+  });
+  return new Set(items
+    .filter((v) => v.movie.vertical && items.filter((o) => o.column !== v.column && o.top > v.top - EPS && o.top < v.top + v.size - EPS).length >= 2)
+    .map((v) => v.movie));
+}
+
 // 段で組み立てる方法（layoutColumns で見つからないときの代わり）
-//   縦の段 … 縦動画 1 本の横に、横動画 2 本を縦に積む（600 と 338×2 でほぼ同じ高さ）
+//   縦の段 … 縦動画 1 本の横に、横動画 2 本を縦に積む（縦動画はその 2 本分の高さになる）
 //   横の段 … 横動画 2 本を左右に並べる
 // 縦動画を置く列は段ごとに左右入れ替える。横動画が足りない最後の縦動画は条件を守れないことがある
 function layoutByRows(movies) {
