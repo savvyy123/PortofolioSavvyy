@@ -178,6 +178,14 @@ video {
   }
 }
 
+/* Mac より大きい画面（1513 以上）：top の作品を左へ寄せるので（.top .works-section）、タグもその 2 列目の左端
+   （名前の左端 + 写真 270 + 列の間 40）にそろえる。バーはどのページも同じなので、ほかのページでも同じ位置 */
+@media (min-width: 1513px) {
+  .header__tags {
+    left: calc(29.5px + 270px + 40px);
+  }
+}
+
 /* 最後のキャプションの帯の下 256 */
 .top {
   padding-bottom: 256px;
@@ -238,6 +246,14 @@ video {
   margin-top: 64px;
 }
 
+/* Mac より大きい画面（1513 以上。Figma にはない）：真ん中に置くと左に作品 1 つ分ほどの空きができるので、
+   作品の左端をバーの名前の左端（x=49 = バーの左 18 + 線 1.5 + 名前の前 29.5）にそろえる。広がった分は右に回す */
+@media (min-width: 1513px) {
+  .top .works-section {
+    margin-left: calc(18px + 1.5px + 29.5px);
+  }
+}
+
 /* 上に動画があるときは、動画の下から 54（Figma 19:2：動画の下 891 → 見出し 945） */
 .top-hero:not([hidden]) + .works-section,
 .top-hero:not([hidden]) ~ .works-section.is-first {
@@ -296,18 +312,21 @@ video {
    送ったあとは、左の余白にも前の 1 枚がうっすら見える（左にも続いているとわかるように）。
    1 枚ずつ送っても一覧の列にそろって止まり、最後まで送ると最後の 1 枚の右端が本文の右端（All View の右端）にそろう。
    100cqw は本文の幅（.works-carousel）。
-   --bleed は本文の端から画面の端（スクロールバーは除く）までの長さ（js/top.js が画面の幅に合わせて入れる。左右同じ）。
-   その分だけ左右とも外へ伸ばして画面の端でだけ切れるようにし（margin-inline）、
-   写真は本文の端にそろえて止める（padding-inline と scroll-padding-inline） */
+   --bleed-left / --bleed-right は本文の左端・右端から画面の端（スクロールバーは除く）までの長さ（js/top.js が画面の幅に合わせて入れる。
+   ふつうは左右同じ。大きい画面では本文を左へ寄せるので、右のほうが長い）。
+   その分だけ左右とも外へ伸ばして画面の端でだけ切れるようにし（margin）、
+   写真は本文の端にそろえて止める（padding と scroll-padding-inline） */
 .works-section--carousel:not(.is-expanded) .works {
   --row-w: 100cqw;  /* はっきり見せる幅（4 枚と列の間 3 つ = 本文の幅） */
   --row-gap: 40px;
   grid-template-columns: none;
   grid-auto-flow: column;
   grid-auto-columns: calc((100cqw - 3 * var(--row-gap)) / 4);
-  margin-inline: calc(-1 * var(--bleed, var(--gutter)));
-  padding-inline: var(--bleed, var(--gutter));
-  scroll-padding-inline: var(--bleed, var(--gutter));
+  margin-left: calc(-1 * var(--bleed-left, var(--gutter)));
+  margin-right: calc(-1 * var(--bleed-right, var(--gutter)));
+  padding-left: var(--bleed-left, var(--gutter));
+  padding-right: var(--bleed-right, var(--gutter));
+  scroll-padding-inline: var(--bleed-left, var(--gutter)) var(--bleed-right, var(--gutter));
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
@@ -321,17 +340,17 @@ video {
   --fade-shift: calc(var(--end, 0) * (100cqw - var(--row-w)));
   -webkit-mask-image: linear-gradient(to right,
     rgb(0 0 0 / 0.2) 0,
-    rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - var(--row-gap) + var(--fade-shift)),
-    #000 calc(var(--bleed, var(--gutter)) + var(--fade-shift)),
-    #000 calc(var(--bleed, var(--gutter)) + var(--row-w) + var(--fade-shift)),
-    rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) + var(--row-w) + var(--row-gap) + var(--fade-shift)),
+    rgb(0 0 0 / 0.55) calc(var(--bleed-left, var(--gutter)) - var(--row-gap) + var(--fade-shift)),
+    #000 calc(var(--bleed-left, var(--gutter)) + var(--fade-shift)),
+    #000 calc(var(--bleed-left, var(--gutter)) + var(--row-w) + var(--fade-shift)),
+    rgb(0 0 0 / 0.55) calc(var(--bleed-left, var(--gutter)) + var(--row-w) + var(--row-gap) + var(--fade-shift)),
     rgb(0 0 0 / 0.2) 100%);
   mask-image: linear-gradient(to right,
     rgb(0 0 0 / 0.2) 0,
-    rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) - var(--row-gap) + var(--fade-shift)),
-    #000 calc(var(--bleed, var(--gutter)) + var(--fade-shift)),
-    #000 calc(var(--bleed, var(--gutter)) + var(--row-w) + var(--fade-shift)),
-    rgb(0 0 0 / 0.55) calc(var(--bleed, var(--gutter)) + var(--row-w) + var(--row-gap) + var(--fade-shift)),
+    rgb(0 0 0 / 0.55) calc(var(--bleed-left, var(--gutter)) - var(--row-gap) + var(--fade-shift)),
+    #000 calc(var(--bleed-left, var(--gutter)) + var(--fade-shift)),
+    #000 calc(var(--bleed-left, var(--gutter)) + var(--row-w) + var(--fade-shift)),
+    rgb(0 0 0 / 0.55) calc(var(--bleed-left, var(--gutter)) + var(--row-w) + var(--row-gap) + var(--fade-shift)),
     rgb(0 0 0 / 0.2) 100%);
 }
 
@@ -362,7 +381,7 @@ video {
 
 /* < > ：拡大表示と同じ形（長さ 25 の細い線 2 本。先はつなげず 6.32 あける。Figma 179:67）。約 18×42。
    写真の上下の真ん中、画面の左右の端から 21.32（Figma 19:2 の > が x=1401。1440 幅で x=21.32〜39 と 1401〜1418.68）。
-   --bleed は本文の端から画面の端（スクロールバーは除く）までの長さ（js/top.js） */
+   --bleed-left / --bleed-right は本文の端から画面の端（スクロールバーは除く）までの長さ（js/top.js） */
 .works-carousel__prev,
 .works-carousel__next {
   position: absolute;
@@ -377,8 +396,8 @@ video {
   transition: opacity 300ms ease, visibility 0s;
 }
 
-.works-carousel__prev { left: calc(21.32px - var(--bleed, var(--gutter))); }
-.works-carousel__next { right: calc(21.32px - var(--bleed, var(--gutter))); }
+.works-carousel__prev { left: calc(21.32px - var(--bleed-left, var(--gutter))); }
+.works-carousel__next { right: calc(21.32px - var(--bleed-right, var(--gutter))); }
 
 .works-carousel__prev svg,
 .works-carousel__next svg {

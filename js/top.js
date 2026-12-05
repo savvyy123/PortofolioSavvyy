@@ -13,10 +13,12 @@
     const carousel = section.querySelector(".works-carousel");
     if (!list || !prev || !next || !carousel) return;
 
-    // 本文の右端から画面の右端（スクロールバーは除く）までの長さ。並びをそこまで伸ばして、画面の端でだけ切れるようにする
+    // 本文の左端・右端から画面の端（スクロールバーは除く）までの長さ。並びをそこまで伸ばして、画面の端でだけ切れるようにする
+    // （大きい画面では本文を左へ寄せるので、左右で長さが違う。css/style.css）
     function setBleed() {
-      const bleed = Math.max(0, document.documentElement.clientWidth - carousel.getBoundingClientRect().right);
-      section.style.setProperty("--bleed", `${bleed}px`);
+      const box = carousel.getBoundingClientRect();
+      section.style.setProperty("--bleed-left", `${Math.max(0, box.left)}px`);
+      section.style.setProperty("--bleed-right", `${Math.max(0, document.documentElement.clientWidth - box.right)}px`);
     }
 
     // 1 枚ぶん（作品の幅 + 間）
